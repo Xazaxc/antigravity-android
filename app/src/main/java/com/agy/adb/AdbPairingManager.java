@@ -160,6 +160,7 @@ public final class AdbPairingManager {
                     postNotification("Pairing service not found", lastMessage, true);
                     return;
                 }
+                ensureAdbKeyLabel();
                 String target = pairingHost + ":" + pairingPort;
                 lastMessage = "Pairing with " + target + "...";
                 postNotification("Pairing with " + target + "...", "Please wait", true);
@@ -308,6 +309,8 @@ public final class AdbPairingManager {
                         pairingPort = port;
                         lastMessage = "Pairing service found at " + host + ":" + port;
                         if (discovering) {
+                            NotificationManager nm = (NotificationManager) appContext.getSystemService(Context.NOTIFICATION_SERVICE);
+                            if (nm != null) nm.cancel(NOTIFICATION_ID);
                             postNotification("Pairing service found (" + port + ")", "Tap 'Enter Pairing Code' below", true);
                         }
                     } else {
@@ -375,6 +378,23 @@ public final class AdbPairingManager {
         }
 
         nm.notify(NOTIFICATION_ID, builder.build());
+    }
+
+    private void ensureAdbKeyLabel() {
+        try {
+            File dir = new File(appContext.getFilesDir(), ".android");
+            File pub = new File(dir, "adbkey.pub");
+            if (!pub.exists()) {
+                runAdb("start-server");
+            }
+            if (pub.exists()) {
+                String raw = new String(java.nio.file.Files.readAllBytes(pub.toPath()), StandardCharsets.UTF_8).trim();
+                String[] parts = raw.split("\\s+");
+                if (parts.length >= 1 && !parts[0].isEmpty()) {
+                    java.nio.file.Files.write(pub.toPath(), (parts[0] + " Antigravity\n").getBytes(StandardCharsets.UTF_8));
+                }
+            }
+        } catch (Throwable ignored) {}
     }
 
     private File getAdbBinary() {
