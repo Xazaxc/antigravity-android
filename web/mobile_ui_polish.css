@@ -9,19 +9,19 @@
  */
 
 :root {
-  --agy-title-size: calc(clamp(1.04rem, 4.3vw, 1.22rem) * var(--app-font-scale, 1));
-  --agy-section-title-size: calc(clamp(0.95rem, 3.9vw, 1.1rem) * var(--app-font-scale, 1));
-  --agy-body-size: calc(clamp(0.84rem, 3.5vw, 0.94rem) * var(--app-font-scale, 1));
-  --agy-subtext-size: calc(clamp(0.76rem, 3.2vw, 0.85rem) * var(--app-font-scale, 1));
+  --agy-title-size: var(--text-lg, 1.05rem);
+  --agy-section-title-size: var(--text-base, 0.92rem);
+  --agy-body-size: var(--text-base, 0.875rem);
+  --agy-subtext-size: var(--text-sm, 0.78rem);
   --agy-pad-x: 14px;
   --agy-row-gap: 8px;
 }
 
 html[data-agy-vp="xs"] {
-  --agy-title-size: calc(clamp(1rem, 4.4vw, 1.12rem) * var(--app-font-scale, 1));
-  --agy-section-title-size: calc(clamp(0.92rem, 4vw, 1.04rem) * var(--app-font-scale, 1));
-  --agy-body-size: calc(clamp(0.82rem, 3.6vw, 0.89rem) * var(--app-font-scale, 1));
-  --agy-subtext-size: calc(clamp(0.75rem, 3.2vw, 0.81rem) * var(--app-font-scale, 1));
+  --agy-title-size: var(--text-lg, 1.05rem);
+  --agy-section-title-size: var(--text-base, 0.92rem);
+  --agy-body-size: var(--text-base, 0.875rem);
+  --agy-subtext-size: var(--text-sm, 0.78rem);
   --agy-pad-x: 12px;
   --agy-row-gap: 6px;
 }
@@ -251,8 +251,8 @@ html[data-agy-vp="xs"] {
 }
 
 /* Stack rows vertically when they hold wide controls (dropdowns, inputs, sliders, action buttons) */
-[data-agy-settings-surface="1"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])),
-[aria-label="Settings"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])),
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], button:not([role="switch"]):not([aria-label$="color picker"]):not(.agy-select-trigger)),
+[aria-label="Settings"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], button:not([role="switch"]):not([aria-label$="color picker"]):not(.agy-select-trigger)),
 [data-testid="orchestrator-mode"],
 [data-testid="orchestrator-model"],
 [data-testid="orchestrator-executor-model"] {
@@ -262,8 +262,8 @@ html[data-agy-vp="xs"] {
 }
 
 /* CRITICAL: in column mode, flex-basis applies to HEIGHT, so MUST be auto */
-[data-agy-settings-surface="1"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])) > div.min-w-0.flex-1,
-[aria-label="Settings"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])) > div.min-w-0.flex-1,
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], button:not([role="switch"]):not([aria-label$="color picker"]):not(.agy-select-trigger)) > div.min-w-0.flex-1,
+[aria-label="Settings"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], button:not([role="switch"]):not([aria-label$="color picker"]):not(.agy-select-trigger)) > div.min-w-0.flex-1,
 [data-testid="orchestrator-mode"] > div.min-w-0.flex-1,
 [data-testid="orchestrator-model"] > div.min-w-0.flex-1,
 [data-testid="orchestrator-executor-model"] > div.min-w-0.flex-1 {
@@ -274,14 +274,14 @@ html[data-agy-vp="xs"] {
 }
 
 @media (max-width: 768px) {
-  div.w-full.bg-transparent.flex.justify-between.gap-4:has(> div.min-w-0.flex-1):has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])) {
+  div.w-full.bg-transparent.flex.justify-between.gap-4:has(> div.min-w-0.flex-1):has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], button:not([role="switch"]):not([aria-label$="color picker"]):not(.agy-select-trigger)) {
     flex-direction: column !important;
     align-items: stretch !important;
     justify-content: flex-start !important;
     row-gap: var(--agy-row-gap) !important;
     height: auto !important;
   }
-  div.w-full.bg-transparent.flex.justify-between.gap-4:has(> div.min-w-0.flex-1):has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])) > div.min-w-0.flex-1 {
+  div.w-full.bg-transparent.flex.justify-between.gap-4:has(> div.min-w-0.flex-1):has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], button:not([role="switch"]):not([aria-label$="color picker"]):not(.agy-select-trigger)) > div.min-w-0.flex-1 {
     flex: 0 0 auto !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -474,4 +474,22 @@ html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
 [role="listbox"] {
   max-width: calc(100vw - 16px) !important;
   box-sizing: border-box !important;
+}
+
+/* agy-universal-button-row-fix */
+@media (max-width: 768px) {
+  [data-agy-settings-surface="1"] div.flex.justify-between:has(button:not([role="switch"]):not([aria-label$="color picker"])) {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    row-gap: var(--agy-row-gap) !important;
+  }
+  [data-agy-settings-surface="1"] div.flex.justify-between:has(button:not([role="switch"]):not([aria-label$="color picker"])) > div:first-child {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  [data-agy-settings-surface="1"] div.flex.justify-between:has(button:not([role="switch"]):not([aria-label$="color picker"])) > div:last-child {
+    flex: 0 0 auto !important;
+    align-self: flex-start !important;
+  }
 }
