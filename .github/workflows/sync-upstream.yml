@@ -1,8 +1,6 @@
-name: Sync Upstream (Yhoanes/antigravity-android)
+name: Sync Upstream (Manual)
 
 on:
-  schedule:
-    - cron: '0 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -29,7 +27,6 @@ jobs:
           git fetch upstream main
           BEFORE=$(git rev-parse HEAD)
           git merge upstream/main -X ours --no-edit -m "chore: sync upstream Yhoanes/antigravity-android"
-          # Ensure AppUpdateManager always points to Xazaxc/antigravity-android
           sed -i 's|Yhoanes/antigravity-android|Xazaxc/antigravity-android|g' app/src/main/java/com/agy/update/AppUpdateManager.java
           if ! git diff --quiet; then
             git add app/src/main/java/com/agy/update/AppUpdateManager.java
@@ -42,9 +39,3 @@ jobs:
           else
             echo "updated=false" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Trigger APK Build on Update
-        if: steps.sync.outputs.updated == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run build-release.yml
