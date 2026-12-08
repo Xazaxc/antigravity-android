@@ -9,19 +9,19 @@
  */
 
 :root {
-  --agy-title-size: clamp(1.06rem, 4.4vw, 1.24rem);
-  --agy-section-title-size: clamp(0.96rem, 4vw, 1.12rem);
-  --agy-body-size: clamp(0.85rem, 3.6vw, 0.95rem);
-  --agy-subtext-size: clamp(0.78rem, 3.3vw, 0.86rem);
+  --agy-title-size: calc(clamp(1.04rem, 4.3vw, 1.22rem) * var(--app-font-scale, 1));
+  --agy-section-title-size: calc(clamp(0.95rem, 3.9vw, 1.1rem) * var(--app-font-scale, 1));
+  --agy-body-size: calc(clamp(0.84rem, 3.5vw, 0.94rem) * var(--app-font-scale, 1));
+  --agy-subtext-size: calc(clamp(0.76rem, 3.2vw, 0.85rem) * var(--app-font-scale, 1));
   --agy-pad-x: 14px;
   --agy-row-gap: 8px;
 }
 
 html[data-agy-vp="xs"] {
-  --agy-title-size: clamp(1.02rem, 4.6vw, 1.15rem);
-  --agy-section-title-size: clamp(0.94rem, 4.1vw, 1.06rem);
-  --agy-body-size: clamp(0.82rem, 3.7vw, 0.9rem);
-  --agy-subtext-size: clamp(0.76rem, 3.3vw, 0.82rem);
+  --agy-title-size: calc(clamp(1rem, 4.4vw, 1.12rem) * var(--app-font-scale, 1));
+  --agy-section-title-size: calc(clamp(0.92rem, 4vw, 1.04rem) * var(--app-font-scale, 1));
+  --agy-body-size: calc(clamp(0.82rem, 3.6vw, 0.89rem) * var(--app-font-scale, 1));
+  --agy-subtext-size: calc(clamp(0.75rem, 3.2vw, 0.81rem) * var(--app-font-scale, 1));
   --agy-pad-x: 12px;
   --agy-row-gap: 6px;
 }
