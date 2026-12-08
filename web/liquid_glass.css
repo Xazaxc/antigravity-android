@@ -1,17 +1,10 @@
 /*
- * liquid_glass.css - Ultra-thin, crystal-clear iOS 26/27 Liquid Glass buttons
- * for Antigravity Android.
- *
- * Design principles:
- *   - Keeps Antigravity's exact layout, backgrounds, cards, chat bubbles,
- *     sidebar, and Settings structure 100% clean and untouched.
- *   - Applies thin, genuinely transparent Liquid Glass material ONLY to buttons
- *     & interactive controls: near-clear center so background shows through,
- *     crisp hairline specular rim, subtle blur, touch shimmer, and jelly spring.
+ * liquid_glass.css - Ultra-thin, crystal-clear iOS 26/27 Liquid Glass buttons,
+ * active-selection lenses, and directional drag/jelly physics for Antigravity Android.
  */
 
 /* =========================================================================
- * 1. Adaptive Crystal-Clear Glass Button Tokens (Dark & Light)
+ * 1. Adaptive Crystal-Clear Glass Tokens (Dark & Light)
  * ========================================================================= */
 :root,
 html:not([data-lg-theme]).dark,
@@ -20,14 +13,21 @@ body.theme-dark {
   --lg-btn-fill: rgb(255 255 255 / 0.025);
   --lg-btn-fill-hover: rgb(255 255 255 / 0.08);
   --lg-btn-fill-pressed: rgb(255 255 255 / 0.16);
+  --lg-lens-active-fill: rgb(255 255 255 / 0.14);
+  --lg-lens-active-edge: rgb(255 255 255 / 0.30);
+  --lg-lens-active-rim:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.45),
+    inset 0 -0.5px 0 rgb(255 255 255 / 0.12);
+  --lg-lens-active-shadow:
+    0 2px 10px rgb(0 0 0 / 0.32),
+    0 0.5px 2px rgb(0 0 0 / 0.22);
   --lg-btn-blur: 8px;
   --lg-btn-saturate: 1.4;
   --lg-btn-edge: rgb(255 255 255 / 0.14);
   --lg-btn-rim:
     inset 0 0.75px 0 rgb(255 255 255 / 0.34),
     inset 0 -0.5px 0 rgb(255 255 255 / 0.08);
-  --lg-btn-shadow:
-    0 1.5px 6px rgb(0 0 0 / 0.16);
+  --lg-btn-shadow: 0 1.5px 6px rgb(0 0 0 / 0.16);
   --lg-btn-sheen: linear-gradient(
     140deg,
     rgb(255 255 255 / 0.08) 0%,
@@ -46,14 +46,21 @@ body.theme-light {
   --lg-btn-fill: rgb(255 255 255 / 0.24);
   --lg-btn-fill-hover: rgb(255 255 255 / 0.44);
   --lg-btn-fill-pressed: rgb(255 255 255 / 0.68);
+  --lg-lens-active-fill: rgb(255 255 255 / 0.84);
+  --lg-lens-active-edge: rgb(15 23 42 / 0.12);
+  --lg-lens-active-rim:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.96),
+    inset 0 -0.5px 0 rgb(15 23 42 / 0.08);
+  --lg-lens-active-shadow:
+    0 2px 10px rgb(15 23 42 / 0.10),
+    0 0.5px 2px rgb(15 23 42 / 0.06);
   --lg-btn-blur: 8px;
   --lg-btn-saturate: 1.5;
   --lg-btn-edge: rgb(15 23 42 / 0.09);
   --lg-btn-rim:
     inset 0 0.75px 0 rgb(255 255 255 / 0.85),
     inset 0 -0.5px 0 rgb(15 23 42 / 0.06);
-  --lg-btn-shadow:
-    0 1.5px 6px rgb(15 23 42 / 0.06);
+  --lg-btn-shadow: 0 1.5px 6px rgb(15 23 42 / 0.06);
   --lg-btn-sheen: linear-gradient(
     140deg,
     rgb(255 255 255 / 0.36) 0%,
@@ -69,18 +76,15 @@ body.theme-light {
 /* =========================================================================
  * 2. Liquid Glass Buttons ONLY (thin, clear, uniform geometry)
  * ========================================================================= */
-[data-testid="mobile-search-conversations"],
-[data-testid="mobile-open-settings"],
-[data-testid="mobile-reload-app"],
-[data-testid="mobile-toggle-aux-sidebar"],
+[data-testid="mobile-title-bar"] button:not(:has([data-testid="mobile-back-stack-title"])),
 [data-testid="model-selector-trigger"],
 [data-testid="permissions-selector-trigger"],
 [data-testid="agent-input-box"] button:not(.bg-primary),
 .agy-scroll-bottom,
 [data-agy-settings-surface="1"] .agy-select-trigger,
 [role="dialog"][aria-label="Settings"] .agy-select-trigger,
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not(.bg-primary),
-[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not(.bg-primary) {
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary),
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary) {
   background-color: var(--lg-btn-fill) !important;
   background-image: var(--lg-btn-sheen) !important;
   -webkit-backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
@@ -93,12 +97,10 @@ body.theme-light {
     box-shadow 180ms ease !important;
 }
 
-/* Enforce identical 40x40 circular geometry across all mobile header icon buttons */
-[data-testid="mobile-search-conversations"],
-[data-testid="mobile-open-settings"],
-[data-testid="mobile-reload-app"],
-[data-testid="mobile-toggle-aux-sidebar"] {
+/* Uniform 40x40 circular geometry for ALL mobile header icon buttons (back, menu, overview, sidebar, search, settings, reload) */
+[data-testid="mobile-title-bar"] button:not(:has([data-testid="mobile-back-stack-title"])):not(nav button) {
   border-radius: 9999px !important;
+  flex: 0 0 40px !important;
   width: 40px !important;
   min-width: 40px !important;
   max-width: 40px !important;
@@ -106,6 +108,25 @@ body.theme-light {
   min-height: 40px !important;
   max-height: 40px !important;
   padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Keep small icon-only reset/undo buttons cleanly circular instead of stretched */
+[data-agy-settings-surface="1"] button[aria-label="Reset to preset"],
+[role="dialog"][aria-label="Settings"] button[aria-label="Reset to preset"] {
+  border-radius: 9999px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 /* Primary/accent buttons keep their accent color + gain subtle glass sheen & spring */
@@ -121,7 +142,53 @@ body.theme-light {
 }
 
 /* =========================================================================
- * 3. Subtle iOS 26 GlassSwitch
+ * 3. Active Mode / Selection Liquid Glass Lens (Segmented & Nav)
+ * ========================================================================= */
+[data-slot="toggle-group"],
+[data-testid="plugins-tabs"] {
+  border-radius: 9999px !important;
+  padding: 3px !important;
+}
+
+[data-slot="toggle-group"] > button:not([data-pressed]):not([aria-pressed="true"]):not([data-state="on"]),
+[data-testid="plugins-tabs"] > button:not([aria-current="page"]),
+[data-testid="plugins-tabs"] > a:not([aria-current="page"]) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-slot="toggle-group"] > button[data-pressed],
+[data-slot="toggle-group"] > button[aria-pressed="true"],
+[data-slot="toggle-group"] > button[data-state="on"],
+[data-testid="plugins-tabs"] > button[aria-current="page"],
+[data-testid="plugins-tabs"] > a[aria-current="page"],
+[data-testid^="settings-nav-item-"].bg-sidebar-secondary,
+[data-testid^="settings-nav-item-"][aria-current="page"],
+[data-testid^="settings-nav-item-"][data-active="true"] {
+  border-radius: 9999px !important;
+  background-color: var(--lg-lens-active-fill) !important;
+  background-image: var(--lg-btn-sheen) !important;
+  -webkit-backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
+  backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
+  border: 0.5px solid var(--lg-lens-active-edge) !important;
+  box-shadow: var(--lg-lens-active-rim), var(--lg-lens-active-shadow) !important;
+  transition:
+    transform 300ms cubic-bezier(0.3, 1.56, 0.5, 1),
+    background-color 180ms ease,
+    box-shadow 180ms ease !important;
+}
+
+[data-testid^="settings-nav-item-"].bg-sidebar-secondary,
+[data-testid^="settings-nav-item-"][aria-current="page"],
+[data-testid^="settings-nav-item-"][data-active="true"] {
+  border-radius: 14px !important;
+}
+
+/* =========================================================================
+ * 4. Subtle iOS 26 GlassSwitch
  * ========================================================================= */
 [role="switch"] {
   border: 0.5px solid var(--lg-btn-edge) !important;
@@ -144,17 +211,27 @@ body.theme-light {
 [role="switch"] > span {
   background-color: var(--lg-thumb) !important;
   box-shadow: var(--lg-thumb-shadow) !important;
+  transition: transform 280ms cubic-bezier(0.3, 1.56, 0.5, 1) !important;
+}
+
+[role="switch"][data-lg-pressed="1"] > span {
+  scale: 1.16 0.92;
 }
 
 /* =========================================================================
- * 4. Tactile Touch Shimmer (--lg-x / --lg-y) & Jelly Spring Physics
+ * 5. Directional Drag / Pull Stretch & Jelly Spring Physics
  * ========================================================================= */
 [data-lg-pressed="1"] {
-  transform: scale(1.045, 0.96) !important;
-  transition-duration: 65ms !important;
+  transform: translate3d(var(--lg-tx, 0px), var(--lg-ty, 0px), 0)
+    scale(var(--lg-sx, 1.05), var(--lg-sy, 0.95)) !important;
+  transition-duration: 55ms !important;
 }
 
-[data-lg-pressed="1"]:not([role="switch"][aria-checked="true"]):not([role="switch"][data-state="checked"]):not(.bg-primary) {
+[data-lg-dragging="1"] {
+  transition-duration: 0ms !important;
+}
+
+[data-lg-pressed="1"]:not([role="switch"][aria-checked="true"]):not([role="switch"][data-state="checked"]):not(.bg-primary):not([data-testid="theme-code-preview-toggle"]) {
   background-color: var(--lg-btn-fill-pressed) !important;
   background-image:
     radial-gradient(
@@ -170,15 +247,12 @@ body.theme-light {
 }
 
 [data-lg-settling="1"] {
-  transform: scale(1, 1) !important;
-  transition: transform 380ms cubic-bezier(0.28, 1.56, 0.48, 1) !important;
+  transform: translate3d(0px, 0px, 0) scale(1, 1) !important;
+  transition: transform 420ms cubic-bezier(0.28, 1.56, 0.48, 1) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  [data-testid="mobile-search-conversations"]:hover:not(:disabled),
-  [data-testid="mobile-open-settings"]:hover:not(:disabled),
-  [data-testid="mobile-reload-app"]:hover:not(:disabled),
-  [data-testid="mobile-toggle-aux-sidebar"]:hover:not(:disabled),
+  [data-testid="mobile-title-bar"] button:hover:not(:disabled),
   [data-testid="model-selector-trigger"]:hover:not(:disabled),
   [data-testid="permissions-selector-trigger"]:hover:not(:disabled),
   [data-testid="agent-input-box"] button:not(.bg-primary):hover:not(:disabled),
@@ -188,7 +262,7 @@ body.theme-light {
 }
 
 /* =========================================================================
- * 5. Accessibility Fallbacks
+ * 6. Accessibility Fallbacks
  * ========================================================================= */
 @media (prefers-reduced-motion: reduce) {
   [data-lg-pressed="1"],

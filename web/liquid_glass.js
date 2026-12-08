@@ -1,6 +1,6 @@
 /*
- * liquid_glass.js - Adaptive theme sync + tactile touch shimmer & jelly spring physics
- * for Antigravity Android's Liquid Glass UI layer.
+ * liquid_glass.js - Adaptive theme sync + tactile touch shimmer & directional
+ * drag/pull jelly spring physics for Antigravity Android's Liquid Glass layer.
  */
 (function () {
   'use strict';
@@ -45,13 +45,19 @@
   }
 
   /* =========================================================================
-   * Tactile Touch Shimmer (--lg-x / --lg-y) & Jelly Spring Response
+   * Tactile Touch Shimmer (--lg-x / --lg-y) & Directional Jelly Pull Physics
    * ========================================================================= */
   var INTERACTIVE_SELECTOR =
     'button, [role="button"], [role="menuitem"], [role="option"], [role="switch"], ' +
     '.agy-select-trigger, [data-testid^="settings-nav-item-"]';
 
   var activeEl = null;
+  var startX = 0;
+  var startY = 0;
+
+  function clamp(v, min, max) {
+    return v < min ? min : (v > max ? max : v);
+  }
 
   function findGlassTarget(node) {
     if (!node || !node.closest) return null;
@@ -67,10 +73,37 @@
     try {
       var rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      var x = Math.max(0, Math.min(100, ((evt.clientX - rect.left) / rect.width) * 100));
-      var y = Math.max(0, Math.min(100, ((evt.clientY - rect.top) / rect.height) * 100));
+      var x = clamp(((evt.clientX - rect.left) / rect.width) * 100, 0, 100);
+      var y = clamp(((evt.clientY - rect.top) / rect.height) * 100, 0, 100);
       el.style.setProperty('--lg-x', x.toFixed(1) + '%');
       el.style.setProperty('--lg-y', y.toFixed(1) + '%');
+    } catch (_) {}
+  }
+
+  function updateDragPull(el, evt) {
+    try {
+      var dx = evt.clientX - startX;
+      var dy = evt.clientY - startY;
+      var tx = clamp(dx * 0.22, -6, 6);
+      var ty = clamp(dy * 0.22, -5, 5);
+      var sx = 1.04 + clamp(Math.abs(tx) * 0.016 - Math.abs(ty) * 0.008, -0.02, 0.09);
+      var sy = 0.96 + clamp(Math.abs(ty) * 0.016 - Math.abs(tx) * 0.008, -0.02, 0.09);
+      el.style.setProperty('--lg-tx', tx.toFixed(2) + 'px');
+      el.style.setProperty('--lg-ty', ty.toFixed(2) + 'px');
+      el.style.setProperty('--lg-sx', sx.toFixed(3));
+      el.style.setProperty('--lg-sy', sy.toFixed(3));
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+        el.setAttribute('data-lg-dragging', '1');
+      }
+    } catch (_) {}
+  }
+
+  function resetDragVars(el) {
+    try {
+      el.style.removeProperty('--lg-tx');
+      el.style.removeProperty('--lg-ty');
+      el.style.removeProperty('--lg-sx');
+      el.style.removeProperty('--lg-sy');
     } catch (_) {}
   }
 
@@ -82,7 +115,9 @@
       clearTimeout(el.__lgSettleTimer);
       el.__lgSettleTimer = 0;
     }
+    el.removeAttribute('data-lg-dragging');
     el.removeAttribute('data-lg-pressed');
+    resetDragVars(el);
     el.setAttribute('data-lg-settling', '1');
     el.__lgSettleTimer = setTimeout(function () {
       try {
@@ -100,11 +135,14 @@
         if (!el) return;
         releaseActive();
         activeEl = el;
+        startX = evt.clientX || 0;
+        startY = evt.clientY || 0;
         if (el.__lgSettleTimer) {
           clearTimeout(el.__lgSettleTimer);
           el.__lgSettleTimer = 0;
         }
         updateGlowOrigin(el, evt);
+        resetDragVars(el);
         el.removeAttribute('data-lg-settling');
         el.setAttribute('data-lg-pressed', '1');
       },
@@ -116,6 +154,7 @@
       function (evt) {
         if (!activeEl) return;
         updateGlowOrigin(activeEl, evt);
+        updateDragPull(activeEl, evt);
       },
       { passive: true, capture: true }
     );
