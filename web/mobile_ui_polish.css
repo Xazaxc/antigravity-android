@@ -493,3 +493,21 @@ html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
     align-self: flex-start !important;
   }
 }
+
+/* Segmented toggle group (e.g. Create Project: This Computer / Remote): prevent 2-line wrap & vertical clipping */
+[data-slot="toggle-group"] {
+  height: auto !important;
+  min-height: 36px !important;
+}
+[data-slot="toggle-group"] > button {
+  white-space: nowrap !important;
+  height: auto !important;
+  min-height: 30px !important;
+  padding: 5px 10px !important;
+  line-height: 1.25 !important;
+  font-size: 0.84rem !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}

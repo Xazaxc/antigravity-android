@@ -165,8 +165,9 @@ function isIconOrCodeAncestor(el) {
   var depth = 0;
   while (cur && cur.nodeType === 1 && depth < 12) {
     if (SKIP_TAGS[cur.tagName]) return true;
-    if (cur.hasAttribute('data-no-i18n') || cur.getAttribute('translate') === 'no') return true;
+    if (cur.getAttribute('data-no-i18n') === '1' || cur.getAttribute('translate') === 'no') return true;
     if (cur.hasAttribute('data-icon')) return true;
+    if (cur.getAttribute('data-lexical-placeholder') === 'true') return false;
     if (cur.isContentEditable || cur.getAttribute('contenteditable') === 'true') return true;
 
     var cls = cur.className;
@@ -456,6 +457,11 @@ function ensureObserverInstalled() {
           var an = m.addedNodes[j];
           if (an && (an.nodeType === 1 || an.nodeType === 3)) {
             pendingRoots.push(an);
+            if (an.nodeType === 1 && ((an.getAttribute && an.getAttribute('role') === 'dialog') || (an.querySelector && an.querySelector('[role="dialog"]')))) {
+              (function(target) {
+                setTimeout(function() { translateSubtree(target); }, 80);
+              })(an);
+            }
           }
         }
       }

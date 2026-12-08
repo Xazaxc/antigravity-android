@@ -1,5 +1,9 @@
 var DICT_ID = {
+  "+ Add Folder": "+ Tambah Folder",
+  "+ Add Resource": "+ Tambah Sumber Daya",
   "(Optional) Tell us more or type your reason...": "(Opsional) Beri tahu kami lebih lanjut atau ketik alasan Anda...",
+  "Add Folder": "Tambah Folder",
+  "Add Resource": "Tambah Sumber Daya",
   "(Specific to this client's truncation and pagination)": "(Khusus untuk pemotongan dan paginasi klien ini)",
   "(for example, passwords, messages, or credit cards).": "(misalnya, kata sandi, pesan, atau kartu kredit).",
   "(no subject)": "(tanpa subjek)",
