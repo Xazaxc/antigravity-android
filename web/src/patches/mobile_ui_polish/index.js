@@ -59,11 +59,64 @@
     } catch (_) {}
   }
 
+  
+  function mountAdbPairingCard() {
+    try {
+      if (!window.Android || typeof window.Android.startAdbPairing !== "function") return;
+      var anchor = doc.getElementById("agy-settings-power-section") || doc.getElementById("agy-settings-toolbar-section");
+      if (!anchor || doc.getElementById("agy-settings-adb-section")) return;
+
+      var wrap = doc.createElement("div");
+      wrap.id = "agy-settings-adb-section";
+      wrap.className = "mt-4 space-y-2";
+      wrap.innerHTML =
+        "<h3 class=\"m-0 font-medium\">Wireless ADB (Tanpa Shizuku)</h3>" +
+        "<div class=\"rounded-xl border border-border bg-card p-3 space-y-2\">" +
+          "<div class=\"text-sm font-medium text-foreground\">Pairing Notifikasi Ala Shizuku</div>" +
+          "<div id=\"agy-adb-status-text\" class=\"text-sm text-muted-foreground\">Memuat status...</div>" +
+          "<div class=\"flex flex-wrap gap-2 pt-1\">" +
+            "<button type=\"button\" id=\"agy-adb-pair-btn\" class=\"px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium border-none cursor-pointer\">Start Pairing Notification</button>" +
+            "<button type=\"button\" id=\"agy-adb-connect-btn\" class=\"px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-medium border border-border cursor-pointer\">Connect</button>" +
+            "<button type=\"button\" id=\"agy-adb-stop-btn\" class=\"px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-medium border border-border cursor-pointer\">Stop</button>" +
+          "</div>" +
+        "</div>";
+      anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+
+      function refreshStatus() {
+        try {
+          var raw = window.Android.getAdbPairingStatusJson ? window.Android.getAdbPairingStatusJson() : "{}";
+          var st = JSON.parse(raw || "{}");
+          var el = doc.getElementById("agy-adb-status-text");
+          if (el) {
+            el.textContent = st.connectedDevice
+              ? ("Terhubung: " + st.connectedDevice)
+              : (st.lastMessage || "Siap untuk pairing Wireless Debugging.");
+          }
+        } catch (_) {}
+      }
+
+      doc.getElementById("agy-adb-pair-btn").addEventListener("click", function () {
+        window.Android.startAdbPairing();
+        setTimeout(refreshStatus, 400);
+      });
+      doc.getElementById("agy-adb-connect-btn").addEventListener("click", function () {
+        if (window.Android.connectAdbKnown) window.Android.connectAdbKnown();
+        setTimeout(refreshStatus, 800);
+      });
+      doc.getElementById("agy-adb-stop-btn").addEventListener("click", function () {
+        if (window.Android.stopAdbPairing) window.Android.stopAdbPairing();
+        setTimeout(refreshStatus, 300);
+      });
+      refreshStatus();
+    } catch (_) {}
+  }
+
   function scheduleScan() {
     if (scanTimer) return;
     scanTimer = setTimeout(function () {
       scanTimer = 0;
       tagSettingsSurfaces();
+      mountAdbPairingCard();
     }, 150);
   }
 
