@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.RemoteInput;
 import android.content.Context;
 import android.content.Intent;
+import android.net.wifi.WifiManager;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.os.Build;
@@ -35,7 +36,7 @@ import java.util.concurrent.Executors;
 public final class AdbPairingManager {
 
     private static final String TAG = "AdbPairingManager";
-    private static final String CHANNEL_ID = "agy_adb_pairing_v2";
+    private static final String CHANNEL_ID = "agy_adb_pairing_v3";
     private static final int NOTIFICATION_ID = 2042;
 
     public static final String ACTION_PAIR_SUBMIT = "com.agy.ACTION_ADB_PAIR_SUBMIT";
@@ -61,6 +62,7 @@ public final class AdbPairingManager {
 
     private NsdManager.DiscoveryListener pairingDiscoveryListener;
     private NsdManager.DiscoveryListener connectDiscoveryListener;
+    private WifiManager.MulticastLock multicastLock;
 
     private AdbPairingManager(Context context) {
         this.appContext = context.getApplicationContext();
@@ -142,7 +144,9 @@ public final class AdbPairingManager {
         if (nm != null) {
             nm.cancel(NOTIFICATION_ID);
         }
-        lastMessage = "Pairing stopped";
+        connectedDevice = "";
+        lastMessage = "Stopped";
+        executor.execute(new Runnable() { @Override public void run() { if (isAdbInstalled()) runAdb("disconnect"); } });
     }
 
     public void handlePairingCode(final String rawCode) {
@@ -252,6 +256,14 @@ public final class AdbPairingManager {
     private void startNsdDiscovery() {
         if (nsdManager == null) return;
         stopNsdDiscovery();
+        try {
+            WifiManager wm = (WifiManager) appContext.getSystemService(Context.WIFI_SERVICE);
+            if (wm != null) {
+                multicastLock = wm.createMulticastLock("agy_adb_mdns");
+                multicastLock.setReferenceCounted(false);
+                multicastLock.acquire();
+            }
+        } catch (Throwable ignored) {}
 
         pairingDiscoveryListener = new NsdManager.DiscoveryListener() {
             @Override public void onDiscoveryStarted(String regType) {}
@@ -300,6 +312,10 @@ public final class AdbPairingManager {
         if (connectDiscoveryListener != null) {
             try { nsdManager.stopServiceDiscovery(connectDiscoveryListener); } catch (Throwable ignored) {}
             connectDiscoveryListener = null;
+        }
+        if (multicastLock != null) {
+            try { if (multicastLock.isHeld()) multicastLock.release(); } catch (Throwable ignored) {}
+            multicastLock = null;
         }
     }
 
@@ -352,10 +368,10 @@ public final class AdbPairingManager {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
-                .setOngoing(withReplyInput)
-                .setPriority(Notification.PRIORITY_HIGH)
+                .setOngoing(false)
+                .setPriority(Notification.PRIORITY_MAX)
                 .setCategory(Notification.CATEGORY_MESSAGE)
-                .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE)
+                .setDefaults(Notification.DEFAULT_ALL)
                 .setOnlyAlertOnce(false);
 
         if (withReplyInput) {
@@ -392,7 +408,7 @@ public final class AdbPairingManager {
             ).build());
         }
 
-        nm.notify(NOTIFICATION_ID, builder.build());
+        nm.notify(withReplyInput ? NOTIFICATION_ID : (NOTIFICATION_ID + 1), builder.build());
     }
 
     private void ensureAdbKeyLabel() {
