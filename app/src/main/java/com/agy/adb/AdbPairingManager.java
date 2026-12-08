@@ -409,13 +409,11 @@ public final class AdbPairingManager {
             ).build());
         }
 
-        if (withReplyInput) {
-            nm.cancel(NOTIFICATION_ID + 1);
-            nm.notify(NOTIFICATION_ID, builder.build());
-        } else {
-            nm.cancel(NOTIFICATION_ID);
-            nm.notify(NOTIFICATION_ID + 1, builder.build());
+        if (!withReplyInput && Build.VERSION.SDK_INT >= 24) {
+            builder.setRemoteInputHistory(null);
         }
+        nm.cancel(NOTIFICATION_ID + 1);
+        nm.notify(NOTIFICATION_ID, builder.build());
     }
 
     private void ensureAdbKeyLabel() {
