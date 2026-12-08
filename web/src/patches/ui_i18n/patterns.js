@@ -49,7 +49,13 @@ function translateQuotaPeriod(period, lang) {
   var p = String(period || '').trim().toLowerCase();
   var hMatch = p.match(/^(\d+)[ -]?hour$/);
   if (p === 'five-hour' || p === 'five hour') hMatch = [p, '5'];
-  if (lang === 'es') {
+  if (lang === 'id') {
+    if (p === 'weekly') return 'mingguan';
+    if (p === 'daily') return 'harian';
+    if (p === 'monthly') return 'bulanan';
+    if (p === 'hourly') return 'per jam';
+    if (hMatch) return hMatch[1] + ' jam';
+  } else if (lang === 'es') {
     if (p === 'weekly') return 'semanal';
     if (p === 'daily') return 'diario';
     if (p === 'monthly') return 'mensual';
@@ -86,7 +92,13 @@ function translateQuotaPeriod(period, lang) {
 function translateQuotaDuration(dur, lang) {
   var s = String(dur || '').trim();
   if (!s) return s;
-  if (lang === 'es') {
+  if (lang === 'id') {
+    if (p === 'weekly') return 'mingguan';
+    if (p === 'daily') return 'harian';
+    if (p === 'monthly') return 'bulanan';
+    if (p === 'hourly') return 'per jam';
+    if (hMatch) return hMatch[1] + ' jam';
+  } else if (lang === 'es') {
     if (/^less than a minute$/i.test(s)) return 'menos de un minuto';
     return s
       .replace(/(\d+)\s+days?/gi, function(_, n) { return n + (n === '1' ? ' día' : ' días'); })
@@ -136,6 +148,171 @@ function translateQuotaDuration(dur, lang) {
   }
   return s;
 }
+
+var PATTERNS_ID = [
+  // Quota & Model Effort Suffixes
+  [/^((?:Gemini|Claude|GPT|Orchestrator)[0-9A-Za-z .()+-]*?)\s+(Extra High|High|Medium|Low)(\s*·\s*.+)?$/i, function(_, mdl, lvl, tail) {
+    return mdl + ' ' + translateEffortWord(lvl, 'id') + (tail || '');
+  }],
+  [/^(Extra High|High|Medium|Low)(\s*·\s*.+)$/i, function(_, lvl, tail) {
+    return translateEffortWord(lvl, 'id') + tail;
+  }],
+  [/^Select model, current:\s*(.+)$/i, function(_, cur) {
+    return 'Pilih model, saat ini: ' + translateStringForLang(cur, 'id');
+  }],
+  [/^(\d+)[ -]Hour Limit Remaining$/i, 'Sisa Batas $1 Jam'],
+  [/^You have used some of your (.+?) limit, it will (?:fully )?refresh in (.+)\.$/i, function(_, per, dur) {
+    return 'Anda telah menggunakan sebagian batas ' + translateQuotaPeriod(per, 'id') + '; akan diperbarui penuh dalam ' + translateQuotaDuration(dur, 'id') + '.';
+  }],
+  [/^You have (?:reached|used all of|exhausted) your (.+?) limit, it will (?:fully )?refresh in (.+)\.$/i, function(_, per, dur) {
+    return 'Anda telah mencapai batas ' + translateQuotaPeriod(per, 'id') + '; akan diperbarui penuh dalam ' + translateQuotaDuration(dur, 'id') + '.';
+  }],
+  [/^You haven't used any of your (.+?) limit\.?$/i, function(_, per) {
+    return 'Anda belum menggunakan batas ' + translateQuotaPeriod(per, 'id') + '.';
+  }],
+  [/^(?:Fully )?[Rr]efreshes in (.+?)\.?$/, function(_, dur) {
+    return 'Diperbarui dalam ' + translateQuotaDuration(dur, 'id');
+  }],
+  [/^[Rr]esets in (.+?)\.?$/, function(_, dur) {
+    return 'Direset dalam ' + translateQuotaDuration(dur, 'id');
+  }],
+
+  // App, OTA & Backup
+  [/^Manage (.+) app settings\.$/, 'Kelola pengaturan aplikasi $1.'],
+  [/^Update v([0-9A-Za-z._-]+) is ready$/, 'Pembaruan v$1 siap'],
+  [/^Update v([0-9A-Za-z._-]+) ready$/, 'Pembaruan v$1 siap'],
+  [/^Update v([0-9A-Za-z._-]+) is downloaded and ready to install\.$/, 'Pembaruan v$1 sudah diunduh dan siap dipasang.'],
+  [/^Downloading update(?: v([0-9A-Za-z._-]+))? in background…$/, function(_, v) {
+    return 'Mengunduh pembaruan' + (v ? ' v' + v : '') + ' di latar belakang…';
+  }],
+  [/^Conversations & Artifacts \((.+)\)$/, 'Percakapan & Artefak ($1)'],
+  [/^Skills, Rules & Plugins \((.+)\)$/, 'Skill, Aturan & Plugin ($1)'],
+  [/^Projects & Settings \((.+)\)$/, 'Proyek & Pengaturan ($1)'],
+  [/^Selected: (.+) uncompressed \((\d+) files\) · compressed into \.zip on save\.$/, 'Dipilih: $1 belum dikompresi ($2 file) · dikompresi ke .zip saat disimpan.'],
+  [/^Exporting backup \((\d+)%\)…$/, 'Mengekspor cadangan ($1%)…'],
+  [/^Restoring backup \((\d+)%\)…$/, 'Memulihkan cadangan ($1%)…'],
+
+  // Models, Plans, Credits & Telemetry
+  [/^Your Plan: (.+)$/, 'Paket Anda: $1'],
+  [/^Available AI [Cc]redits: (.+)$/, 'Kredit AI tersedia: $1'],
+  [/^When toggled on, (.+) will use your AI credits to fulfill model requests once you're out of model quota\. (.+) will always use your model quota first before using AI credits\.$/, 'Saat aktif, $1 akan menggunakan kredit AI Anda setelah kuota model habis. $2 selalu menggunakan kuota model terlebih dahulu sebelum kredit AI.'],
+  [/^When toggled on, (.+) collects usage data to help Google enhance performance and features\.$/, 'Saat aktif, $1 mengumpulkan data penggunaan untuk membantu Google meningkatkan performa dan fitur.'],
+  [/^Receive product updates, tips, and promotions from Google (.+) via email\.$/, 'Terima pembaruan produk, tips, dan promosi dari Google $1 melalui email.'],
+  [/^Compare responses from (\d+) models side-by-side to find the best result\.$/, 'Bandingkan respons dari $1 model secara berdampingan untuk hasil terbaik.'],
+  [/^(.+): ([0-9.,]+) tokens$/, '$1: $2 token'],
+  [/^Cost summary: (.+)$/, 'Ringkasan biaya: $1'],
+
+  // Greetings, Onboarding & Version
+  [/^Welcome to (.+)!$/, 'Selamat datang di $1!'],
+  [/^Welcome to (.+)$/, 'Selamat datang di $1'],
+  [/^Welcome back, (.+)\. Where should we pick up\?$/, 'Selamat datang kembali, $1. Mau lanjut dari mana?'],
+  [/^Good to see you, (.+)\. What's next\?$/, 'Senang bertemu lagi, $1. Apa selanjutnya?'],
+  [/^Hey (.+), what should we build today\?$/, 'Hai $1, mau buat apa hari ini?'],
+  [/^Help us improve (.+)\.$/, 'Bantu kami meningkatkan $1.'],
+  [/^Version ([0-9A-Za-z._+-]+)$/, 'Versi $1'],
+  [/^Sorry, this account is ineligible to use (.+)$/, 'Maaf, akun ini tidak memenuhi syarat untuk menggunakan $1'],
+  [/^Further action is required to use (.+)$/, 'Diperlukan tindakan tambahan untuk menggunakan $1'],
+
+  // Agent Steps, Thinking, Turns & Execution
+  [/^Thinking for (\d+)s$/, 'Berpikir selama $1 dtk'],
+  [/^Thought for (\d+)s$/, 'Berpikir selama $1 dtk'],
+  [/^Worked for (.+)$/, 'Bekerja selama $1'],
+  [/^Running for (.+)$/, 'Berjalan selama $1'],
+  [/^Waiting for command completion \(up to (\d+) seconds\)$/, 'Menunggu perintah selesai (maks. $1 detik)'],
+  [/^Wants to run: (.+)$/, 'Ingin menjalankan: $1'],
+  [/^Step (\d+) of (\d+)$/, 'Langkah $1 dari $2'],
+  [/^Turn (\d+) of (\d+)$/, 'Giliran $1 dari $2'],
+  [/^Turn (\d+)$/, 'Giliran $1'],
+  [/^Question (\d+) of (\d+)$/, 'Pertanyaan $1 dari $2'],
+  [/^Plan, (\d+) of (\d+) steps done$/, 'Rencana: $1 dari $2 langkah selesai'],
+  [/^Show (\d+) earlier steps$/, 'Tampilkan $1 langkah sebelumnya'],
+  [/^Show (\d+) more subagents?$/, 'Tampilkan $1 subagen lainnya'],
+  [/^Showing latest (\d+) browser steps$/, 'Menampilkan $1 langkah browser terbaru'],
+  [/^Showing first (\d+) references$/, 'Menampilkan $1 referensi pertama'],
+  [/^Cancel Questionnaire and Stop the Agent \((.+)\)$/, 'Batalkan kuesioner & hentikan agen ($1)'],
+  [/^Open Subagent: (.+)$/, 'Buka Subagen: $1'],
+  [/^Side Question: (.+)$/, 'Pertanyaan Sampingan: $1'],
+  [/^Fix with Agent: (.+)$/, 'Perbaiki dengan Agen: $1'],
+  [/^Unnamed Agent (\d+)$/, 'Agen Tanpa Nama $1'],
+  [/^Unnamed skill (\d+)$/, 'Skill Tanpa Nama $1'],
+  [/^Automation (\d+)$/, 'Otomatisasi $1'],
+  [/^Rule (\d+)$/, 'Aturan $1'],
+  [/^Source (\d+)$/, 'Sumber $1'],
+  [/^Image (\d+)$/, 'Gambar $1'],
+  [/^UI Plugin (\d+)$/, 'Plugin UI $1'],
+
+  // Permissions, Settings & Workspaces
+  [/^System default \((.+)\)$/, 'Default sistem ($1)'],
+  [/^(.+) \(Remote\)$/, '$1 (Jarak jauh)'],
+  [/^(Workspace|Worktree) Name$/, 'Nama Workspace'],
+  [/^Environment: (.+)$/, 'Lingkungan: $1'],
+  [/^Switch environment \((.+)\)$/, 'Ganti lingkungan ($1)'],
+  [/^Where the agent runs, current: (.+)$/, 'Tempat agen berjalan, saat ini: $1'],
+  [/^Agent permissions preset selector, current: (.+)$/, 'Pemilih preset izin agen, saat ini: $1'],
+  [/^Agent permissions preset: (.+)$/, 'Preset izin agen: $1'],
+  [/^Inherits your Global Permissions when working (.+)\.$/, 'Mewarisi Izin Global Anda saat bekerja $1.'],
+  [/^Review permissions for (.+)$/, 'Tinjau izin untuk $1'],
+  [/^Hidden by policy \((.+)\)\.$/, 'Disembunyikan oleh kebijakan ($1).'],
+  [/^Blocked: (.+)$/, 'Diblokir: $1'],
+  [/^(\d+) Files? With Changes$/, '$1 file berubah'],
+  [/^\+(\d+) more \(Show all\)$/, '+$1 lainnya (Tampilkan semua)'],
+  [/^See (\d+) more(.*)$/, 'Lihat $1 lainnya$2'],
+  [/^See all \((.+)\)$/, 'Lihat semua ($1)'],
+  [/^Send all \((\d+)\)$/, 'Kirim semua ($1)'],
+  [/^Stop (\d+) selected$/, 'Hentikan $1 dipilih'],
+  [/^Sort and filter conversations \((\d+) active\)$/, 'Urutkan dan filter percakapan ($1 aktif)'],
+  [/^(.+) Queues after the turn$/, '$1 Masuk antrean setelah giliran'],
+  [/^(.+) Sends immediately$/, '$1 Kirim langsung'],
+  [/^Select (.+) Theme$/, 'Pilih Tema $1'],
+  [/^Choose (.+)'s Voice$/, 'Pilih Suara $1'],
+  [/^Playback speed ([0-9.]+)x$/, 'Kecepatan putar $1x'],
+  [/^Zoom (\d+)%, reset to fit$/, 'Zoom $1%, atur ulang'],
+  [/^Downloads, (\d+)% complete$/, 'Unduhan, $1% selesai'],
+
+  // Plugins, Marketplace, Accounts & Actions
+  [/^Build with (.+) Plugins$/, 'Bangun dengan Plugin $1'],
+  [/^Plugins in (.+)$/, 'Plugin di $1'],
+  [/^Adding plugins from (.+)$/, 'Menambahkan plugin dari $1'],
+  [/^Search for "(.+)" in the Marketplace$/, 'Cari "$1" di Marketplace'],
+  [/^Search Google for "(.+)"$/, 'Cari "$1" di Google'],
+  [/^See more in (.+)$/, 'Lihat selengkapnya di $1'],
+  [/^See less in (.+)$/, 'Lihat lebih sedikit di $1'],
+  [/^Open the (.+) plugin$/, 'Buka plugin $1'],
+  [/^Open (.+) skill$/, 'Buka skill $1'],
+  [/^Review (.+) before installing$/, 'Tinjau $1 sebelum memasang'],
+  [/^Account this MCP server uses: (.+)$/, 'Akun yang digunakan server MCP ini: $1'],
+  [/^The (.+) MCP server requires configuration parameters before it can be started\.$/, 'Server MCP $1 memerlukan parameter konfigurasi sebelum dijalankan.'],
+  [/^Sign in from the (.+) panel\.$/, 'Masuk dari panel $1.'],
+  [/^Sign in to use (.+)!$/, 'Masuk untuk menggunakan $1!'],
+  [/^Sign in to (.+) remotely$/, 'Masuk ke $1 secara jarak jauh'],
+  [/^Sign in to (.+)$/, 'Masuk ke $1'],
+  [/^Connected to (.+)$/, 'Terhubung ke $1'],
+  [/^Couldn't connect to (.+)$/, 'Tidak dapat terhubung ke $1'],
+  [/^Configure (.+), values missing$/, 'Konfigurasikan $1 (nilai kurang)'],
+  [/^Configure (.+)$/, 'Konfigurasikan $1'],
+  [/^Reconnect (.+)$/, 'Hubungkan ulang $1'],
+  [/^Disconnect (.+)$/, 'Putuskan $1'],
+  [/^Connect (.+)$/, 'Hubungkan $1'],
+  [/^Install (.+)$/, 'Pasang $1'],
+  [/^Enable (.+)$/, 'Aktifkan $1'],
+  [/^Loading (.+)\.\.\.$/, 'Memuat $1...'],
+  [/^Details for (.+)$/, 'Detail untuk $1'],
+  [/^More actions for (.+)$/, 'Tindakan lainnya untuk $1'],
+  [/^More options for (.+)$/, 'Opsi lainnya untuk $1'],
+  [/^Reset (.+) to default$/, 'Kembalikan $1 ke bawaan'],
+  [/^Created automation "(.+)"\.$/, 'Otomatisasi "$1" dibuat.'],
+  [/^Deleted "(.+)"\.$/, '"$1" dihapus.'],
+  [/^Enabled "(.+)"\.$/, '"$1" diaktifkan.'],
+  [/^Started "(.+)"\.$/, '"$1" dimulai.'],
+  [/^Restarted "(.+)"\.$/, '"$1" dimulai ulang.'],
+  [/^Failed to start "(.+)"\.$/, 'Gagal memulai "$1".'],
+  [/^Failed to save "(.+)"$/, 'Gagal menyimpan "$1"'],
+  [/^Failed to delete "(.+)"$/, 'Gagal menghapus "$1"'],
+  [/^Failed to update "(.+)"$/, 'Gagal memperbarui "$1"'],
+  [/^Failed to load (.+)$/, 'Gagal memuat $1'],
+  [/^You have (\d+) conversations in progress\. Updating will interrupt them, and they will automatically resume once the update completes\.$/, 'Anda memiliki $1 percakapan berlangsung. Pembaruan akan menjedanya dan otomatis melanjutkan setelah selesai.'],
+  [/^You have (\d+) conversations in progress\. Updating will cancel them and you'll need to manually restart them\.$/, 'Anda memiliki $1 percakapan berlangsung. Pembaruan akan membatalkannya dan Anda perlu memulainya ulang secara manual.']
+];
 
 var PATTERNS_ES = [
   // Quota & Model Effort Suffixes

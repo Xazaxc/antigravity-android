@@ -711,7 +711,8 @@ public final class AppUpdateManager {
                                 "تحديثات التطبيق",
                                 "应用更新",
                                 "應用程式更新",
-                                "Обновления приложения"),
+                                "Обновления приложения",
+                                "Pembaruan Aplikasi"),
                         NotificationManager.IMPORTANCE_DEFAULT);
                 nm.createNotificationChannel(ch);
             }
@@ -739,7 +740,8 @@ public final class AppUpdateManager {
                     "تحديث Antigravity v" + version + " جاهز للتثبيت",
                     "Antigravity v" + version + " 已就绪，可安装",
                     "Antigravity v" + version + " 已就緒，可安裝",
-                    "Antigravity v" + version + " готова к установке");
+                    "Antigravity v" + version + " готова к установке",
+                    "Antigravity v" + version + " siap dipasang");
             String body = com.agy.i18n.AppLanguageManager.tr(
                     appContext,
                     "Update downloaded and verified. Tap to install without losing data.",
@@ -747,7 +749,8 @@ public final class AppUpdateManager {
                     "تم تنزيل التحديث والتحقق منه. اضغط للتثبيت دون فقدان البيانات.",
                     "更新已下载并验证，点击即可无损安装。",
                     "更新已下載並驗證，點擊即可無損安裝。",
-                    "Обновление загружено и проверено. Нажмите для установки без потери данных.");
+                    "Обновление загружено и проверено. Нажмите для установки без потери данных.",
+                    "Pembaruan diunduh dan diverifikasi. Ketuk untuk memasang tanpa kehilangan data.");
             Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                     ? new Notification.Builder(appContext, UPDATES_CHANNEL_ID)
                     : new Notification.Builder(appContext);

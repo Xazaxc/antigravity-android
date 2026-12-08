@@ -68,6 +68,7 @@ function getLowerDict(lang) {
 }
 
 function getActivePatterns(lang) {
+  if (lang === 'id') return (typeof PATTERNS_ID !== 'undefined') ? PATTERNS_ID : null;
   if (lang === 'es') return (typeof PATTERNS_ES !== 'undefined') ? PATTERNS_ES : null;
   if (lang === 'ru') return (typeof PATTERNS_RU !== 'undefined') ? PATTERNS_RU : null;
   if (lang === 'ar') return (typeof PATTERNS_AR !== 'undefined') ? PATTERNS_AR : null;

@@ -30,11 +30,11 @@ public final class SplashOverlayHtml {
         String lang = AppLanguageManager.resolveLanguage(ctx);
         String safeTitle = escape(title == null ? "Antigravity" : title);
         String safe = escape(message == null
-                ? AppLanguageManager.tr(ctx, "unknown error", "error desconocido", "خطأ غير معروف", "未知错误", "未知錯誤", "неизвестная ошибка")
+                ? AppLanguageManager.tr(ctx, "unknown error", "error desconocido", "خطأ غير معروف", "未知错误", "未知錯誤", "неизвестная ошибка", "kesalahan tidak diketahui")
                 : message);
-        String retryTxt = AppLanguageManager.tr(ctx, "Retry", "Reintentar", "إعادة المحاولة", "重试", "重試", "Повторить");
-        String copyTxt = AppLanguageManager.tr(ctx, "Copy Logs", "Copiar registros", "نسخ السجلات", "复制日志", "複製日誌", "Копировать логи");
-        String saveTxt = AppLanguageManager.tr(ctx, "Save Logs", "Guardar registros", "حفظ السجلات", "保存日志", "儲存日誌", "Сохранить логи");
+        String retryTxt = AppLanguageManager.tr(ctx, "Retry", "Reintentar", "إعادة المحاولة", "重试", "重試", "Повторить", "Coba Lagi");
+        String copyTxt = AppLanguageManager.tr(ctx, "Copy Logs", "Copiar registros", "نسخ السجلات", "复制日志", "複製日誌", "Копировать логи", "Salin Log");
+        String saveTxt = AppLanguageManager.tr(ctx, "Save Logs", "Guardar registros", "حفظ السجلات", "保存日志", "儲存日誌", "Сохранить логи", "Simpan Log");
         String button = retryable
                 ? "  <div class=\"btn-group\">\n"
                 + "    <button class=\"btn retry\" onclick=\"agyRetry()\">" + retryTxt + "</button>\n"

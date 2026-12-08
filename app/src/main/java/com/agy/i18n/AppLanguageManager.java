@@ -133,7 +133,15 @@ public final class AppLanguageManager {
 
     public static String tr(Context context, String en, String es, String ar,
                             String zhCn, String zhTw, String ru) {
+        return tr(context, en, es, ar, zhCn, zhTw, ru, en);
+    }
+
+    public static String tr(Context context, String en, String es, String ar,
+                            String zhCn, String zhTw, String ru, String id) {
         String lang = resolveLanguage(context);
+        if ("id".equals(lang)) {
+            return id != null ? id : en;
+        }
         if ("ar".equals(lang)) {
             return ar;
         }
