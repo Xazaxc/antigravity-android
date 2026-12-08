@@ -430,4 +430,27 @@ public final class AndroidBridge {
             com.agy.core.CoreServerService.notifyPowerStateChanged();
         }
     }
+
+    @JavascriptInterface
+    public void startAdbPairingAuth(String authToken) {
+        if (!isAuthorized(authToken)) return;
+        com.agy.adb.AdbPairingManager.getInstance(appContext).startPairing();
+    }
+
+    @JavascriptInterface
+    public void stopAdbPairingAuth(String authToken) {
+        if (!isAuthorized(authToken)) return;
+        com.agy.adb.AdbPairingManager.getInstance(appContext).stopPairing();
+    }
+
+    @JavascriptInterface
+    public void connectAdbKnownAuth(String authToken) {
+        if (!isAuthorized(authToken)) return;
+        com.agy.adb.AdbPairingManager.getInstance(appContext).connectKnown();
+    }
+
+    @JavascriptInterface
+    public String getAdbPairingStatusJson() {
+        return com.agy.adb.AdbPairingManager.getInstance(appContext).getStatusJson();
+    }
 }
