@@ -87,4 +87,4 @@ jobs:
             Automated custom build from `Xazaxc/antigravity-android` (versionCode `${{ steps.meta.outputs.code }}`).
             Includes mobile UI polish & personal signing key.
           files: |
-            dist/agy.apk
+            dist/antigravity.apk
