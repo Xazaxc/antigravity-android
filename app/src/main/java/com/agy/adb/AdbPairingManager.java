@@ -143,6 +143,7 @@ public final class AdbPairingManager {
                 appContext.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
             nm.cancel(NOTIFICATION_ID);
+            nm.cancel(NOTIFICATION_ID + 1);
         }
         connectedDevice = "";
         lastMessage = "Stopped";
@@ -408,7 +409,13 @@ public final class AdbPairingManager {
             ).build());
         }
 
-        nm.notify(withReplyInput ? NOTIFICATION_ID : (NOTIFICATION_ID + 1), builder.build());
+        if (withReplyInput) {
+            nm.cancel(NOTIFICATION_ID + 1);
+            nm.notify(NOTIFICATION_ID, builder.build());
+        } else {
+            nm.cancel(NOTIFICATION_ID);
+            nm.notify(NOTIFICATION_ID + 1, builder.build());
+        }
     }
 
     private void ensureAdbKeyLabel() {
