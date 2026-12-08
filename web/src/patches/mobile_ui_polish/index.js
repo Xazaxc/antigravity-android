@@ -76,8 +76,7 @@
           "<div id=\"agy-adb-status-text\" class=\"text-sm text-muted-foreground\">Memuat status...</div>" +
           "<div class=\"flex flex-wrap gap-2 pt-1\">" +
             "<button type=\"button\" id=\"agy-adb-pair-btn\" class=\"px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium border-none cursor-pointer\">Start ADB Pairing</button>" +
-            "<button type=\"button\" id=\"agy-adb-connect-btn\" class=\"px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-medium border border-border cursor-pointer\">Connect</button>" +
-            "<button type=\"button\" id=\"agy-adb-stop-btn\" class=\"px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-medium border border-border cursor-pointer\">Stop</button>" +
+            "<button type=\"button\" id=\"agy-adb-stop-btn\" class=\"px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-medium border border-border cursor-pointer\" style=\"display:none\">Stop</button>" +
           "</div>" +
         "</div>";
       anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
@@ -87,21 +86,22 @@
           var raw = window.Android.getAdbPairingStatusJson ? window.Android.getAdbPairingStatusJson() : "{}";
           var st = JSON.parse(raw || "{}");
           var el = doc.getElementById("agy-adb-status-text");
+          var pairBtn = doc.getElementById("agy-adb-pair-btn");
+          var stopBtn = doc.getElementById("agy-adb-stop-btn");
+          var isConn = !!(st.connectedDevice && st.connectedDevice.length > 0);
           if (el) {
-            el.textContent = st.connectedDevice
+            el.textContent = isConn
               ? ("Terhubung: " + st.connectedDevice)
               : (st.lastMessage || "Siap untuk pairing Wireless Debugging.");
           }
+          if (pairBtn) pairBtn.style.display = isConn ? "none" : "inline-flex";
+          if (stopBtn) stopBtn.style.display = (isConn || st.discovering) ? "inline-flex" : "none";
         } catch (_) {}
       }
 
       doc.getElementById("agy-adb-pair-btn").addEventListener("click", function () {
         window.Android.startAdbPairing();
         setTimeout(refreshStatus, 400);
-      });
-      doc.getElementById("agy-adb-connect-btn").addEventListener("click", function () {
-        if (window.Android.connectAdbKnown) window.Android.connectAdbKnown();
-        setTimeout(refreshStatus, 800);
       });
       doc.getElementById("agy-adb-stop-btn").addEventListener("click", function () {
         if (window.Android.stopAdbPairing) window.Android.stopAdbPairing();
