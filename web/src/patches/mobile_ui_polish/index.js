@@ -70,12 +70,12 @@
       wrap.id = "agy-settings-adb-section";
       wrap.className = "mt-4 space-y-2";
       wrap.innerHTML =
-        "<h3 class=\"m-0 font-medium\">Wireless ADB (Tanpa Shizuku)</h3>" +
+        "<h3 class=\"m-0 font-medium\">ADB Wireless</h3>" +
         "<div class=\"rounded-xl border border-border bg-card p-3 space-y-2\">" +
-          "<div class=\"text-sm font-medium text-foreground\">Pairing Notifikasi Ala Shizuku</div>" +
+          "<div class=\"text-sm font-medium text-foreground\">Pairing Wireless Debugging</div>" +
           "<div id=\"agy-adb-status-text\" class=\"text-sm text-muted-foreground\">Memuat status...</div>" +
           "<div class=\"flex flex-wrap gap-2 pt-1\">" +
-            "<button type=\"button\" id=\"agy-adb-pair-btn\" class=\"px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium border-none cursor-pointer\">Start Pairing Notification</button>" +
+            "<button type=\"button\" id=\"agy-adb-pair-btn\" class=\"px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium border-none cursor-pointer\">Start ADB Pairing</button>" +
             "<button type=\"button\" id=\"agy-adb-connect-btn\" class=\"px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-medium border border-border cursor-pointer\">Connect</button>" +
             "<button type=\"button\" id=\"agy-adb-stop-btn\" class=\"px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-medium border border-border cursor-pointer\">Stop</button>" +
           "</div>" +
