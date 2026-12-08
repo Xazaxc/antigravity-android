@@ -65,9 +65,32 @@ html[data-agy-vp="xs"] {
 
 [data-testid="mobile-title-bar"] > div:last-child {
   gap: 4px !important;
-  flex-shrink: 0 !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin-left: auto !important;
   display: flex !important;
   align-items: center !important;
+  justify-content: flex-end !important;
+}
+
+[data-testid="mobile-search-conversations"],
+[data-testid="mobile-open-settings"],
+[data-testid="mobile-reload-app"],
+[data-testid="mobile-toggle-aux-sidebar"] {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+[data-testid="mobile-avatar-spacer"] {
+  display: none !important;
+  width: 0 !important;
 }
 
 [data-testid="mobile-back-stack-header"] {
