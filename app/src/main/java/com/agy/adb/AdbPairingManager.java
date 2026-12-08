@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.os.Build;
+import android.provider.Settings;
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -34,7 +35,7 @@ import java.util.concurrent.Executors;
 public final class AdbPairingManager {
 
     private static final String TAG = "AdbPairingManager";
-    private static final String CHANNEL_ID = "agy_adb_pairing";
+    private static final String CHANNEL_ID = "agy_adb_pairing_v2";
     private static final int NOTIFICATION_ID = 2042;
 
     public static final String ACTION_PAIR_SUBMIT = "com.agy.ACTION_ADB_PAIR_SUBMIT";
@@ -88,7 +89,9 @@ public final class AdbPairingManager {
                         "Wireless ADB Pairing",
                         NotificationManager.IMPORTANCE_HIGH
                 );
-                ch.setDescription("Enter Wireless Debugging pairing code directly from notification");
+                ch.setDescription("Pop-up notification for Wireless ADB pairing");
+                ch.enableVibration(true);
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                 nm.createNotificationChannel(ch);
             }
         }
@@ -114,6 +117,21 @@ public final class AdbPairingManager {
         lastMessage = "Open Developer Options -> Wireless Debugging -> Pair device with pairing code";
         postNotification("Searching for pairing service...", lastMessage, true);
         startNsdDiscovery();
+        openDeveloperOptions();
+    }
+
+    private void openDeveloperOptions() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            appContext.startActivity(intent);
+        } catch (Throwable t) {
+            try {
+                Intent fallback = new Intent(Settings.ACTION_SETTINGS);
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                appContext.startActivity(fallback);
+            } catch (Throwable ignored) {}
+        }
     }
 
     public synchronized void stopPairing() {
@@ -317,7 +335,10 @@ public final class AdbPairingManager {
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setOngoing(withReplyInput)
-                .setOnlyAlertOnce(true);
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setCategory(Notification.CATEGORY_MESSAGE)
+                .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE)
+                .setOnlyAlertOnce(false);
 
         if (withReplyInput) {
             Intent submitIntent = new Intent(appContext, AdbPairingReceiver.class);
