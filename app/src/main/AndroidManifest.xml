@@ -80,7 +80,7 @@
             android:exported="true"
             android:theme="@style/SplashTheme"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
+            android:screenOrientation="user"
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode|density"
             android:windowSoftInputMode="adjustResize" />
 
