@@ -1,493 +1,143 @@
 /*
- * liquid_glass.css - Vivid iOS 26/27 Liquid Glass UI layer for Antigravity Android.
- * Inspired by @zakisheriff/liquid-glass:
- *   - Translucent aurora backdrop so glass blur & refraction are clearly visible
- *   - Pure GPU-accelerated backdrop-filter (blur + saturate + brightness; no SVG url(#...))
- *   - Luminous multi-layer specular rim, curved bevel highlights, and diagonal glass sheen
- *   - Tactile pointer shimmer (--lg-x/--lg-y) and jelly spring press physics
- *   - Preserves Antigravity's exact layout structure (no flex/grid/order changes)
+ * liquid_glass.css - Minimal, ultra-translucent iOS 26/27 Liquid Glass buttons
+ * for Antigravity Android.
+ *
+ * Design principles:
+ *   - Keeps Antigravity's exact layout, backgrounds, cards, chat bubbles,
+ *     sidebar, and Settings structure 100% clean and untouched.
+ *   - Applies thin, crystal-clear Liquid Glass material ONLY to buttons &
+ *     interactive controls (hairline specular rim, subtle top bevel, light
+ *     GPU backdrop-filter blur, touch shimmer on press, and jelly spring).
  */
 
 /* =========================================================================
- * 1. Adaptive Liquid Glass Tokens (Dark default + Light mode)
+ * 1. Adaptive Translucent Glass Button Tokens (Dark & Light)
  * ========================================================================= */
 :root,
 html:not([data-lg-theme]).dark,
 html[data-lg-theme="dark"],
 body.theme-dark {
-  --lg-base-bg: #070b14;
-  --lg-fg: rgb(248 250 255 / 0.96);
-  --lg-fg-muted: rgb(226 232 248 / 0.66);
-  --lg-accent: #0a84ff;
-  --lg-green: #30d158;
-
-  /* Glass surface fills (translucent so backdrop aurora + content shine through) */
-  --lg-bar-fill: rgb(18 24 38 / 0.48);
-  --lg-fill: rgb(42 50 68 / 0.44);
-  --lg-fill-hover: rgb(64 76 102 / 0.56);
-  --lg-fill-pressed: rgb(92 108 140 / 0.68);
-  --lg-card-fill: rgb(24 31 48 / 0.46);
-  --lg-panel-fill: rgb(18 23 36 / 0.56);
-  --lg-menu-fill: rgb(22 28 44 / 0.72);
-  --lg-sidebar-fill: rgb(16 21 34 / 0.54);
-  --lg-track: rgb(120 120 128 / 0.44);
-
-  /* Optical blur & color boost */
-  --lg-blur: 18px;
-  --lg-panel-blur: 28px;
-  --lg-saturate: 2.0;
-  --lg-brightness: 1.08;
-
-  /* Crisp luminous glass borders & curved bevel highlights */
-  --lg-edge: rgb(255 255 255 / 0.22);
-  --lg-edge-strong: rgb(255 255 255 / 0.32);
-  --lg-rim-top: rgb(255 255 255 / 0.46);
-  --lg-rim-bottom: rgb(148 163 184 / 0.22);
-  --lg-sheen: linear-gradient(
+  --lg-btn-fill: rgb(255 255 255 / 0.07);
+  --lg-btn-fill-hover: rgb(255 255 255 / 0.13);
+  --lg-btn-fill-pressed: rgb(255 255 255 / 0.20);
+  --lg-btn-blur: 10px;
+  --lg-btn-saturate: 1.85;
+  --lg-btn-brightness: 1.06;
+  --lg-btn-edge: rgb(255 255 255 / 0.16);
+  --lg-btn-rim:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.30),
+    inset 0 -0.75px 0.75px rgb(0 0 0 / 0.24);
+  --lg-btn-shadow:
+    0 2px 8px rgb(0 0 0 / 0.18),
+    0 0.5px 1.5px rgb(0 0 0 / 0.14);
+  --lg-btn-sheen: linear-gradient(
     135deg,
-    rgb(255 255 255 / 0.22) 0%,
-    rgb(255 255 255 / 0.04) 45%,
-    rgb(255 255 255 / 0.12) 100%
+    rgb(255 255 255 / 0.14) 0%,
+    rgb(255 255 255 / 0.02) 48%,
+    rgb(255 255 255 / 0.08) 100%
   );
-  --lg-bevel:
-    inset 0 1.5px 0 var(--lg-rim-top),
-    inset 0 -1px 0 var(--lg-rim-bottom),
-    inset 1px 0 0 rgb(255 255 255 / 0.14),
-    inset -1px 0 0 rgb(255 255 255 / 0.1);
-  --lg-bevel-pill:
-    inset 0 1.5px 1px rgb(255 255 255 / 0.52),
-    inset 0 -1.5px 2px rgb(0 0 0 / 0.28),
-    inset 0 0 0 0.75px rgb(255 255 255 / 0.24);
-  --lg-shadow:
-    0 10px 34px rgb(0 0 0 / 0.44),
-    0 2px 8px rgb(0 0 0 / 0.28);
-  --lg-shadow-sm:
-    0 6px 18px rgb(0 0 0 / 0.34),
-    0 1px 3px rgb(0 0 0 / 0.24);
-  --lg-glow: rgb(255 255 255 / 0.34);
-  --lg-ring: rgb(56 189 248 / 0.75);
+  --lg-glow: rgb(255 255 255 / 0.30);
+  --lg-green: #30d158;
+  --lg-track: rgb(120 120 128 / 0.34);
   --lg-thumb: #ffffff;
-  --lg-thumb-shadow: 0 3px 10px rgb(0 0 0 / 0.38), 0 1px 2px rgb(0 0 0 / 0.22);
-
-  /* Vivid dark aurora mesh behind the entire app */
-  --lg-aurora:
-    radial-gradient(85% 60% at 10% 4%, rgb(14 165 233 / 0.34) 0%, transparent 58%),
-    radial-gradient(80% 58% at 92% 14%, rgb(139 92 246 / 0.30) 0%, transparent 56%),
-    radial-gradient(75% 55% at 22% 92%, rgb(20 184 166 / 0.24) 0%, transparent 58%),
-    radial-gradient(70% 50% at 88% 88%, rgb(236 72 153 / 0.20) 0%, transparent 55%),
-    linear-gradient(160deg, #070b14 0%, #0d1424 52%, #090e1a 100%);
-
-  /* Override Antigravity's native opaque theme variables to translucent glass */
-  --card: rgb(24 31 48 / 0.46) !important;
-  --card-border: rgb(255 255 255 / 0.22) !important;
-  --sidebar: rgb(16 21 34 / 0.54) !important;
-  --sidebar-secondary: rgb(28 36 56 / 0.48) !important;
-  --sidebar-muted: rgb(24 31 48 / 0.4) !important;
-  --secondary: rgb(42 50 68 / 0.46) !important;
-  --muted: rgb(30 38 56 / 0.42) !important;
-  --border: rgb(255 255 255 / 0.16) !important;
-  --glass: rgb(32 40 58 / 0.48) !important;
-  --glass-border: rgb(255 255 255 / 0.24) !important;
-  --glass-highlight: rgb(255 255 255 / 0.34) !important;
-  --glass-shadow: 0 10px 34px rgb(0 0 0 / 0.44), 0 2px 8px rgb(0 0 0 / 0.28) !important;
+  --lg-thumb-shadow: 0 2px 6px rgb(0 0 0 / 0.30), 0 0.5px 1px rgb(0 0 0 / 0.18);
 }
 
 html:not([data-lg-theme]).light,
 html[data-lg-theme="light"],
 body.theme-light {
-  --lg-base-bg: #edf2ff;
-  --lg-fg: rgb(15 23 42 / 0.92);
-  --lg-fg-muted: rgb(51 65 85 / 0.68);
-  --lg-accent: #007aff;
-  --lg-green: #34c759;
-
-  /* Translucent crystalline white glass so light aurora clearly refracts through */
-  --lg-bar-fill: rgb(255 255 255 / 0.46);
-  --lg-fill: rgb(255 255 255 / 0.52);
-  --lg-fill-hover: rgb(255 255 255 / 0.72);
-  --lg-fill-pressed: rgb(255 255 255 / 0.88);
-  --lg-card-fill: rgb(255 255 255 / 0.48);
-  --lg-panel-fill: rgb(255 255 255 / 0.56);
-  --lg-menu-fill: rgb(255 255 255 / 0.74);
-  --lg-sidebar-fill: rgb(255 255 255 / 0.50);
-  --lg-track: rgb(120 120 128 / 0.26);
-
-  --lg-blur: 18px;
-  --lg-panel-blur: 28px;
-  --lg-saturate: 2.2;
-  --lg-brightness: 1.05;
-
-  --lg-edge: rgb(255 255 255 / 0.82);
-  --lg-edge-strong: rgb(255 255 255 / 0.94);
-  --lg-rim-top: rgb(255 255 255 / 0.98);
-  --lg-rim-bottom: rgb(15 23 42 / 0.10);
-  --lg-sheen: linear-gradient(
+  --lg-btn-fill: rgb(255 255 255 / 0.38);
+  --lg-btn-fill-hover: rgb(255 255 255 / 0.58);
+  --lg-btn-fill-pressed: rgb(255 255 255 / 0.78);
+  --lg-btn-blur: 10px;
+  --lg-btn-saturate: 1.9;
+  --lg-btn-brightness: 1.03;
+  --lg-btn-edge: rgb(15 23 42 / 0.10);
+  --lg-btn-rim:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.90),
+    inset 0 -0.75px 1px rgb(15 23 42 / 0.08);
+  --lg-btn-shadow:
+    0 2px 8px rgb(15 23 42 / 0.07),
+    0 0.5px 1.5px rgb(15 23 42 / 0.05);
+  --lg-btn-sheen: linear-gradient(
     135deg,
-    rgb(255 255 255 / 0.72) 0%,
-    rgb(255 255 255 / 0.14) 44%,
-    rgb(255 255 255 / 0.42) 100%
+    rgb(255 255 255 / 0.52) 0%,
+    rgb(255 255 255 / 0.08) 48%,
+    rgb(255 255 255 / 0.28) 100%
   );
-  --lg-bevel:
-    inset 0 1.5px 0 var(--lg-rim-top),
-    inset 0 -1px 0 var(--lg-rim-bottom),
-    inset 1px 0 0 rgb(255 255 255 / 0.65),
-    inset -1px 0 0 rgb(255 255 255 / 0.45);
-  --lg-bevel-pill:
-    inset 0 2px 1.5px rgb(255 255 255 / 0.98),
-    inset 0 -1.5px 2.5px rgb(15 23 42 / 0.11),
-    inset 0 0 0 1px rgb(255 255 255 / 0.72);
-  --lg-shadow:
-    0 10px 32px rgb(30 41 59 / 0.13),
-    0 2px 8px rgb(30 41 59 / 0.08),
-    0 0 0 0.5px rgb(15 23 42 / 0.07);
-  --lg-shadow-sm:
-    0 6px 18px rgb(30 41 59 / 0.11),
-    0 1.5px 4px rgb(30 41 59 / 0.07),
-    0 0 0 0.5px rgb(15 23 42 / 0.06);
-  --lg-glow: rgb(255 255 255 / 0.85);
-  --lg-ring: rgb(0 122 255 / 0.55);
+  --lg-glow: rgb(255 255 255 / 0.72);
+  --lg-green: #34c759;
+  --lg-track: rgb(120 120 128 / 0.22);
   --lg-thumb: #ffffff;
-  --lg-thumb-shadow: 0 3px 10px rgb(15 23 42 / 0.18), 0 1px 2px rgb(15 23 42 / 0.1);
-
-  /* Luminous pastel iOS 26 aurora wallpaper so light glass pops unmistakably */
-  --lg-aurora:
-    radial-gradient(85% 60% at 8% 4%, rgb(56 189 248 / 0.34) 0%, transparent 56%),
-    radial-gradient(80% 58% at 94% 12%, rgb(168 85 247 / 0.28) 0%, transparent 54%),
-    radial-gradient(75% 55% at 18% 92%, rgb(52 211 153 / 0.24) 0%, transparent 56%),
-    radial-gradient(75% 52% at 88% 88%, rgb(251 113 133 / 0.22) 0%, transparent 54%),
-    linear-gradient(155deg, #eef4ff 0%, #f5f0ff 50%, #ebf7ff 100%);
-
-  /* Override Antigravity's native opaque theme variables */
-  --card: rgb(255 255 255 / 0.48) !important;
-  --card-border: rgb(255 255 255 / 0.85) !important;
-  --sidebar: rgb(255 255 255 / 0.50) !important;
-  --sidebar-secondary: rgb(255 255 255 / 0.42) !important;
-  --sidebar-muted: rgb(255 255 255 / 0.34) !important;
-  --secondary: rgb(255 255 255 / 0.50) !important;
-  --muted: rgb(255 255 255 / 0.36) !important;
-  --border: rgb(15 23 42 / 0.10) !important;
-  --glass: rgb(255 255 255 / 0.52) !important;
-  --glass-border: rgb(255 255 255 / 0.86) !important;
-  --glass-highlight: rgb(255 255 255 / 0.96) !important;
-  --glass-shadow: 0 10px 32px rgb(30 41 59 / 0.13), 0 2px 8px rgb(30 41 59 / 0.08) !important;
+  --lg-thumb-shadow: 0 2px 6px rgb(15 23 42 / 0.16), 0 0.5px 1px rgb(15 23 42 / 0.08);
 }
 
 /* =========================================================================
- * 2. Translucent App Shell + Fixed Aurora Backdrop
+ * 2. Liquid Glass Buttons ONLY (thin, crystal-clear, layout-preserving)
  * ========================================================================= */
-html,
-body {
-  background-color: var(--lg-base-bg) !important;
-  background-image: var(--lg-aurora) !important;
-  background-attachment: fixed !important;
-  background-size: cover !important;
-}
-
-/* Make the opaque outer React wrappers & theme shells transparent so the aurora shines through */
-#root,
-#root > div,
-.bg-background,
-.\!bg-background,
-.bg-shell,
-.agy-shell,
-.agy-sheet,
-body[data-agy-theme] .agy-shell,
-body[data-agy-theme] .agy-sheet,
-.agy-sheet[data-sheet-inset] [data-main-content-body],
-.agy-inset-shell [data-side-panel-body] {
-  background-color: transparent !important;
-}
-
-[data-split-panes] .agy-sheet[data-sheet-inset] [data-tiling-pane] {
-  background-color: transparent !important;
-  background-image: none !important;
-}
-
-/* Keep sticky section headers frosted instead of letting scrolled content collide */
-[data-agy-embedded-cust] .sticky.top-0,
-.sticky.top-0.bg-background {
-  background-color: var(--lg-bar-fill) !important;
-  background-image: var(--lg-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) !important;
-  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) !important;
-}
-
-/* =========================================================================
- * 3. Top Mobile Title Bar & Circular Liquid Glass Lens Buttons
- * ========================================================================= */
-[data-testid="mobile-title-bar"] {
-  background-color: var(--lg-bar-fill) !important;
-  background-image: var(--lg-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-panel-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  backdrop-filter: blur(var(--lg-panel-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  border-bottom: 1px solid var(--lg-edge-strong) !important;
-  box-shadow: var(--lg-bevel), var(--lg-shadow-sm) !important;
-}
-
 [data-testid="mobile-search-conversations"],
 [data-testid="mobile-open-settings"],
 [data-testid="mobile-reload-app"],
 [data-testid="mobile-toggle-aux-sidebar"],
-[data-testid="mobile-title-bar"] button {
-  border-radius: 9999px !important;
-  background-color: var(--lg-fill) !important;
-  background-image:
-    radial-gradient(
-      ellipse 90% 90% at var(--lg-x, 50%) var(--lg-y, 50%),
-      var(--lg-glow),
-      transparent 72%
-    ),
-    var(--lg-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  border: 1px solid var(--lg-edge-strong) !important;
-  box-shadow: var(--lg-bevel-pill), var(--lg-shadow-sm) !important;
-  transition:
-    transform 320ms cubic-bezier(0.3, 1.56, 0.5, 1),
-    background-color 180ms ease,
-    box-shadow 220ms ease !important;
-}
-
-[data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] button {
-  padding-left: 12px !important;
-  padding-right: 12px !important;
-}
-
-[data-testid="mobile-back-stack-header"] button {
-  padding-left: 12px !important;
-  padding-right: 10px !important;
-  min-height: 34px !important;
-  max-width: 100% !important;
-}
-
-/* =========================================================================
- * 4. Bottom Chat Composer Capsule & Floating Glass Pill Controls
- * ========================================================================= */
-[data-testid="agent-input-box"],
-.agy-floating-composer-pill.surface-composer {
-  background-color: var(--lg-panel-fill) !important;
-  background-image: var(--lg-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-panel-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  backdrop-filter: blur(var(--lg-panel-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  border: 1px solid var(--lg-edge-strong) !important;
-  border-radius: 24px !important;
-  box-shadow: var(--lg-bevel), var(--lg-shadow) !important;
-  transition:
-    box-shadow 240ms ease,
-    border-color 240ms ease,
-    background-color 220ms ease !important;
-}
-
-[data-testid="agent-input-box"]:focus-within,
-.agy-floating-composer-pill.surface-composer:focus-within {
-  border-color: var(--lg-ring) !important;
-  box-shadow:
-    var(--lg-bevel),
-    0 0 0 2.5px color-mix(in srgb, var(--lg-accent) 26%, transparent),
-    var(--lg-shadow) !important;
-}
-
-/* Avoid nested double-glass or opaque Onyx frame halo inside the composer capsule */
-[data-testid="agent-input-box"] .surface-composer,
-[data-testid="agent-input-box"] .surface-composer-card,
-.surface-composer > .surface-composer-card {
-  background-color: transparent !important;
-  background-image: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
 [data-testid="model-selector-trigger"],
 [data-testid="permissions-selector-trigger"],
-[data-testid="agent-input-box"] button {
-  border-radius: 9999px !important;
-  background-color: var(--lg-fill) !important;
-  background-image:
-    radial-gradient(
-      ellipse 85% 85% at var(--lg-x, 50%) var(--lg-y, 50%),
-      var(--lg-glow),
-      transparent 72%
-    ),
-    var(--lg-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) !important;
-  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) !important;
-  border: 1px solid var(--lg-edge) !important;
-  box-shadow: var(--lg-bevel-pill), var(--lg-shadow-sm) !important;
-  transition:
-    transform 320ms cubic-bezier(0.3, 1.56, 0.5, 1),
-    background-color 180ms ease,
-    box-shadow 200ms ease !important;
-}
-
-/* =========================================================================
- * 5. Cards, Sidebar, Chat Bubbles & Artifact Surfaces
- * ========================================================================= */
-.bg-card,
-.bg-glass,
-.agy-card,
-.surface-glass,
-.agy-takeover-card,
+[data-testid="agent-input-box"] button:not(.bg-primary),
 .agy-scroll-bottom,
-[data-testid="agent-message-bubble"],
-[data-testid="user-message-bubble"],
-.agy-user-bubble,
-[data-testid="artifact-card"],
-[data-testid="settings-app-version-card"],
-#agy-settings-adb-section > div {
-  background-color: var(--lg-card-fill) !important;
-  background-image: var(--lg-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  border: 1px solid var(--lg-edge) !important;
-  box-shadow: var(--lg-bevel), var(--lg-shadow-sm) !important;
-}
-
-.agy-user-bubble-frame,
-.agy-takeover-frame {
-  background-color: transparent !important;
-  border-color: transparent !important;
-}
-
-.agy-user-bubble.agy-user-bubble-tinted {
-  background-color: color-mix(in srgb, var(--lg-accent) 16%, var(--lg-card-fill)) !important;
-  border-color: color-mix(in srgb, var(--lg-accent) 34%, var(--lg-edge)) !important;
-}
-
-[data-testid="agent-message-bubble"],
-[data-testid="user-message-bubble"],
-.agy-user-bubble,
-[data-testid="artifact-card"],
-.agy-takeover-card {
-  border-radius: 20px !important;
-}
-
-.bg-sidebar,
-[data-testid="settings-sidebar"] {
-  background-color: var(--lg-sidebar-fill) !important;
-  -webkit-backdrop-filter: blur(var(--lg-panel-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  backdrop-filter: blur(var(--lg-panel-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  border-color: var(--lg-edge) !important;
-}
-
-[data-testid="agent-response"] pre {
-  background-color: var(--lg-card-fill) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(var(--lg-saturate)) !important;
-  backdrop-filter: blur(14px) saturate(var(--lg-saturate)) !important;
-  border: 1px solid var(--lg-edge) !important;
-  border-radius: 16px !important;
-  box-shadow: var(--lg-bevel) !important;
-}
-
-/* =========================================================================
- * 6. Thick Glass Sheets: Popovers, Menus, Dialogs, Drawers & Settings
- * ========================================================================= */
-[data-testid="model-selector-panel"],
-[role="menu"],
-[role="listbox"],
-[role="dialog"],
-.bg-popover,
-.aux-drawer-popup,
-#agy-mobile-update-pill,
-[data-agy-settings-surface="1"],
-[aria-label="Settings"] {
-  background-color: var(--lg-menu-fill) !important;
-  background-image: var(--lg-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-panel-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  backdrop-filter: blur(var(--lg-panel-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness)) !important;
-  border: 1px solid var(--lg-edge-strong) !important;
-  box-shadow: var(--lg-bevel), var(--lg-shadow) !important;
-}
-
-[data-testid="model-selector-panel"],
-[role="menu"],
-[role="listbox"] {
-  border-radius: 22px !important;
-}
-
-.aux-drawer-popup {
-  border-bottom-left-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
-}
-
-[role="menuitem"],
-[role="option"] {
-  border-radius: 14px !important;
+[data-agy-settings-surface="1"] .agy-select-trigger,
+[aria-label="Settings"] .agy-select-trigger,
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not(.bg-primary),
+[aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not(.bg-primary) {
+  background-color: var(--lg-btn-fill) !important;
+  background-image: var(--lg-btn-sheen) !important;
+  -webkit-backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) brightness(var(--lg-btn-brightness)) !important;
+  backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) brightness(var(--lg-btn-brightness)) !important;
+  border: 0.5px solid var(--lg-btn-edge) !important;
+  box-shadow: var(--lg-btn-rim), var(--lg-btn-shadow) !important;
   transition:
-    transform 260ms cubic-bezier(0.3, 1.56, 0.5, 1),
-    background-color 140ms ease !important;
-}
-
-[data-testid^="settings-nav-item-"] {
-  border-radius: 16px !important;
-  transition:
-    transform 280ms cubic-bezier(0.3, 1.56, 0.5, 1),
+    transform 300ms cubic-bezier(0.3, 1.56, 0.5, 1),
     background-color 160ms ease,
     box-shadow 180ms ease !important;
 }
 
-[data-testid^="settings-nav-item-"][aria-current="page"],
-[data-testid^="settings-nav-item-"][data-active="true"] {
-  background-color: var(--lg-fill) !important;
-  background-image: var(--lg-sheen) !important;
-  border: 1px solid var(--lg-edge-strong) !important;
-  box-shadow: var(--lg-bevel-pill), var(--lg-shadow-sm) !important;
-}
-
-[data-testid="settings-search-input"],
-[data-agy-settings-surface="1"] .agy-select-trigger,
-[aria-label="Settings"] .agy-select-trigger,
-[data-agy-settings-surface="1"] input:not([type="checkbox"]):not([type="radio"]),
-[aria-label="Settings"] input:not([type="checkbox"]):not([type="radio"]),
-[data-agy-settings-surface="1"] select,
-[aria-label="Settings"] select {
-  background-color: var(--lg-fill) !important;
-  background-image: var(--lg-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) !important;
-  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) !important;
-  border: 1px solid var(--lg-edge-strong) !important;
-  border-radius: 16px !important;
-  box-shadow: var(--lg-bevel-pill) !important;
-}
-
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]),
-[aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]) {
+/* Keep the 4 mobile header icon buttons cleanly circular */
+[data-testid="mobile-search-conversations"],
+[data-testid="mobile-open-settings"],
+[data-testid="mobile-reload-app"],
+[data-testid="mobile-toggle-aux-sidebar"] {
   border-radius: 9999px !important;
-  background-color: var(--lg-fill) !important;
-  background-image:
-    radial-gradient(
-      ellipse 85% 85% at var(--lg-x, 50%) var(--lg-y, 50%),
-      var(--lg-glow),
-      transparent 72%
-    ),
-    var(--lg-sheen) !important;
-  border: 1px solid var(--lg-edge-strong) !important;
-  box-shadow: var(--lg-bevel-pill), var(--lg-shadow-sm) !important;
-  transition:
-    transform 320ms cubic-bezier(0.3, 1.56, 0.5, 1),
-    background-color 160ms ease !important;
 }
 
-/* iOS 26 GlassSwitch */
+/* Primary/accent buttons keep their accent color + gain subtle glass sheen & spring */
+[data-testid="agent-input-box"] button.bg-primary,
+[data-agy-settings-surface="1"] button.bg-primary,
+[aria-label="Settings"] button.bg-primary {
+  background-image: var(--lg-btn-sheen) !important;
+  box-shadow: var(--lg-btn-rim), var(--lg-btn-shadow) !important;
+  transition:
+    transform 300ms cubic-bezier(0.3, 1.56, 0.5, 1),
+    filter 150ms ease,
+    box-shadow 180ms ease !important;
+}
+
+/* =========================================================================
+ * 3. Subtle iOS 26 GlassSwitch
+ * ========================================================================= */
 [role="switch"] {
-  background-color: var(--lg-track) !important;
-  border-radius: 9999px !important;
-  border: 1px solid var(--lg-edge) !important;
+  border: 0.5px solid var(--lg-btn-edge) !important;
   box-shadow:
-    inset 0 1.5px 3px rgb(0 0 0 / 0.18),
-    inset 0 -1px 0 var(--lg-rim-top) !important;
+    inset 0 1px 2px rgb(0 0 0 / 0.14),
+    inset 0 -0.5px 0 rgb(255 255 255 / 0.25) !important;
   transition:
-    background-color 220ms ease,
-    transform 320ms cubic-bezier(0.3, 1.56, 0.5, 1) !important;
+    background-color 200ms ease,
+    transform 300ms cubic-bezier(0.3, 1.56, 0.5, 1) !important;
 }
 
 [role="switch"][aria-checked="true"],
 [role="switch"][data-state="checked"] {
   background-color: var(--lg-green) !important;
   box-shadow:
-    inset 0 1.5px 3px rgb(0 0 0 / 0.12),
-    0 0 14px color-mix(in srgb, var(--lg-green) 42%, transparent) !important;
+    inset 0 1px 2px rgb(0 0 0 / 0.10),
+    0 0 10px color-mix(in srgb, var(--lg-green) 32%, transparent) !important;
 }
 
 [role="switch"] > span {
@@ -496,32 +146,48 @@ body[data-agy-theme] .agy-sheet,
 }
 
 /* =========================================================================
- * 7. Tactile Jelly Press & Specular Hover Physics
+ * 4. Tactile Touch Shimmer (--lg-x / --lg-y) & Jelly Spring Physics
  * ========================================================================= */
 [data-lg-pressed="1"] {
-  transform: scale(1.05, 0.96) !important;
-  transition-duration: 70ms !important;
+  transform: scale(1.045, 0.96) !important;
+  transition-duration: 65ms !important;
 }
 
-[data-lg-pressed="1"]:not([role="switch"][aria-checked="true"]):not([role="switch"][data-state="checked"]) {
-  background-color: var(--lg-fill-pressed) !important;
+[data-lg-pressed="1"]:not([role="switch"][aria-checked="true"]):not([role="switch"][data-state="checked"]):not(.bg-primary) {
+  background-color: var(--lg-btn-fill-pressed) !important;
+  background-image:
+    radial-gradient(
+      ellipse 85% 85% at var(--lg-x, 50%) var(--lg-y, 50%),
+      var(--lg-glow),
+      transparent 70%
+    ),
+    var(--lg-btn-sheen) !important;
+}
+
+[data-lg-pressed="1"].bg-primary {
+  filter: brightness(1.1);
 }
 
 [data-lg-settling="1"] {
   transform: scale(1, 1) !important;
-  transition: transform 420ms cubic-bezier(0.28, 1.56, 0.48, 1) !important;
+  transition: transform 380ms cubic-bezier(0.28, 1.56, 0.48, 1) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  [data-testid="mobile-title-bar"] button:hover:not(:disabled),
-  [data-testid="agent-input-box"] button:hover:not(:disabled),
+  [data-testid="mobile-search-conversations"]:hover:not(:disabled),
+  [data-testid="mobile-open-settings"]:hover:not(:disabled),
+  [data-testid="mobile-reload-app"]:hover:not(:disabled),
+  [data-testid="mobile-toggle-aux-sidebar"]:hover:not(:disabled),
+  [data-testid="model-selector-trigger"]:hover:not(:disabled),
+  [data-testid="permissions-selector-trigger"]:hover:not(:disabled),
+  [data-testid="agent-input-box"] button:not(.bg-primary):hover:not(:disabled),
   [data-agy-settings-surface="1"] .agy-select-trigger:hover:not(:disabled) {
-    background-color: var(--lg-fill-hover) !important;
+    background-color: var(--lg-btn-fill-hover) !important;
   }
 }
 
 /* =========================================================================
- * 8. Accessibility Fallbacks
+ * 5. Accessibility Fallbacks
  * ========================================================================= */
 @media (prefers-reduced-motion: reduce) {
   [data-lg-pressed="1"],
