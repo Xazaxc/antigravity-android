@@ -80,11 +80,7 @@ body.theme-light {
 [data-testid="model-selector-trigger"],
 [data-testid="permissions-selector-trigger"],
 [data-testid="agent-input-box"] button:not(.bg-primary),
-.agy-scroll-bottom,
-[data-agy-settings-surface="1"] .agy-select-trigger,
-[role="dialog"][aria-label="Settings"] .agy-select-trigger,
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary),
-[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary) {
+.agy-scroll-bottom {
   background-color: var(--lg-btn-fill) !important;
   background-image: var(--lg-btn-sheen) !important;
   -webkit-backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
@@ -95,6 +91,20 @@ body.theme-light {
     transform 300ms cubic-bezier(0.3, 1.56, 0.5, 1),
     background-color 160ms ease,
     box-shadow 180ms ease !important;
+}
+
+/* Scrollable Settings buttons: keep glass sheen/rim/border without expensive per-frame backdrop-filter readbacks */
+[data-agy-settings-surface="1"] .agy-select-trigger,
+[role="dialog"][aria-label="Settings"] .agy-select-trigger,
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary),
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary) {
+  background-color: var(--lg-btn-fill) !important;
+  background-image: var(--lg-btn-sheen) !important;
+  border: 0.5px solid var(--lg-btn-edge) !important;
+  box-shadow: var(--lg-btn-rim), var(--lg-btn-shadow) !important;
+  transition:
+    transform 240ms cubic-bezier(0.3, 1.56, 0.5, 1),
+    background-color 140ms ease !important;
 }
 
 /* Uniform 40x40 circular geometry for ALL mobile header icon buttons (back, menu, overview, sidebar, search, settings, reload) */

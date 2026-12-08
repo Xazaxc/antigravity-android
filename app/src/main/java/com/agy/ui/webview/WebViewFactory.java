@@ -23,6 +23,15 @@ public final class WebViewFactory {
         view.requestFocus(View.FOCUS_DOWN);
         // Hardware layer: hand compositing to the GPU (manifest enables HW accel).
         view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        view.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        view.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
+        view.setNestedScrollingEnabled(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                view.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+            } catch (Throwable ignored) {
+            }
+        }
         view.addJavascriptInterface(bridge, bridge.getNativeBindingName());
         // Android WebView needs an explicit focus grant for the soft keyboard to show.
         view.setOnTouchListener(new View.OnTouchListener() {

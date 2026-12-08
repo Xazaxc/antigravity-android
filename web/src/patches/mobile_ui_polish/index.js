@@ -110,7 +110,13 @@
       refreshStatus();
       if (!window.__agAdbPollTimer) {
         window.__agAdbPollTimer = setInterval(function () {
-          if (doc.getElementById("agy-settings-adb-section")) refreshStatus();
+          var sec = doc.getElementById("agy-settings-adb-section");
+          if (!sec) {
+            clearInterval(window.__agAdbPollTimer);
+            window.__agAdbPollTimer = 0;
+            return;
+          }
+          if (sec.offsetParent !== null) refreshStatus();
         }, 2000);
       }
     } catch (_) {}
@@ -120,9 +126,12 @@
     if (scanTimer) return;
     scanTimer = setTimeout(function () {
       scanTimer = 0;
+      if (!doc.querySelector('[role="dialog"], [data-base-ui-portal], [data-testid="settings-sidebar"], #agy-settings-power-section, #agy-settings-toolbar-section')) {
+        return;
+      }
       tagSettingsSurfaces();
       mountAdbPairingCard();
-    }, 150);
+    }, 220);
   }
 
   function install() {

@@ -52,8 +52,11 @@
     '.agy-select-trigger, [data-testid^="settings-nav-item-"]';
 
   var activeEl = null;
+  var activeRect = null;
   var startX = 0;
   var startY = 0;
+  var moveRaf = 0;
+  var lastMoveEvt = null;
 
   function clamp(v, min, max) {
     return v < min ? min : (v > max ? max : v);
@@ -69,12 +72,12 @@
     return el;
   }
 
-  function updateGlowOrigin(el, evt) {
+  function updateGlowOrigin(el, evt, rect) {
     try {
-      var rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      var x = clamp(((evt.clientX - rect.left) / rect.width) * 100, 0, 100);
-      var y = clamp(((evt.clientY - rect.top) / rect.height) * 100, 0, 100);
+      var r = rect || el.getBoundingClientRect();
+      if (!r || !r.width || !r.height) return;
+      var x = clamp(((evt.clientX - r.left) / r.width) * 100, 0, 100);
+      var y = clamp(((evt.clientY - r.top) / r.height) * 100, 0, 100);
       el.style.setProperty('--lg-x', x.toFixed(1) + '%');
       el.style.setProperty('--lg-y', y.toFixed(1) + '%');
     } catch (_) {}
@@ -108,6 +111,12 @@
   }
 
   function releaseActive() {
+    if (moveRaf) {
+      cancelAnimationFrame(moveRaf);
+      moveRaf = 0;
+    }
+    lastMoveEvt = null;
+    activeRect = null;
     if (!activeEl) return;
     var el = activeEl;
     activeEl = null;
@@ -137,11 +146,16 @@
         activeEl = el;
         startX = evt.clientX || 0;
         startY = evt.clientY || 0;
+        try {
+          activeRect = el.getBoundingClientRect();
+        } catch (_) {
+          activeRect = null;
+        }
         if (el.__lgSettleTimer) {
           clearTimeout(el.__lgSettleTimer);
           el.__lgSettleTimer = 0;
         }
-        updateGlowOrigin(el, evt);
+        updateGlowOrigin(el, evt, activeRect);
         resetDragVars(el);
         el.removeAttribute('data-lg-settling');
         el.setAttribute('data-lg-pressed', '1');
@@ -153,8 +167,20 @@
       'pointermove',
       function (evt) {
         if (!activeEl) return;
-        updateGlowOrigin(activeEl, evt);
-        updateDragPull(activeEl, evt);
+        var dy = (evt.clientY || 0) - startY;
+        var dx = (evt.clientX || 0) - startX;
+        if (Math.abs(dy) > 18 || Math.abs(dx) > 36) {
+          releaseActive();
+          return;
+        }
+        lastMoveEvt = { clientX: evt.clientX || 0, clientY: evt.clientY || 0 };
+        if (moveRaf) return;
+        moveRaf = requestAnimationFrame(function () {
+          moveRaf = 0;
+          if (!activeEl || !lastMoveEvt) return;
+          updateGlowOrigin(activeEl, lastMoveEvt, activeRect);
+          updateDragPull(activeEl, lastMoveEvt);
+        });
       },
       { passive: true, capture: true }
     );
