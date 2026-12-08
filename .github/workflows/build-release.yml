@@ -73,7 +73,7 @@ jobs:
         run: |
           VER=$(grep -oP 'android:versionName="\K[^"]+' app/src/main/AndroidManifest.xml)
           CODE=$(grep -oP 'android:versionCode="\K[^"]+' app/src/main/AndroidManifest.xml)
-          TAG="v${VER}-build.${GITHUB_RUN_NUMBER}"
+          TAG="v${VER}"
           echo "version=${VER}" >> "$GITHUB_OUTPUT"
           echo "code=${CODE}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
