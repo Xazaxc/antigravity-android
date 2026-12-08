@@ -217,6 +217,20 @@ public final class AdbPairingManager {
         });
     }
 
+    public void refreshConnectedAsync() {
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                if (!isAdbInstalled()) return;
+                String dev = parseConnectedDevice(runAdb("devices").output);
+                connectedDevice = dev;
+                if (!dev.isEmpty()) {
+                    lastMessage = "Connected to " + dev;
+                }
+            }
+        });
+    }
+
     public String getStatusJson() {
         try {
             JSONObject o = new JSONObject();
@@ -228,6 +242,7 @@ public final class AdbPairingManager {
             o.put("adbInstalled", isAdbInstalled());
             o.put("connectedDevice", connectedDevice);
             o.put("lastMessage", lastMessage);
+            refreshConnectedAsync();
             return o.toString();
         } catch (Throwable t) {
             return "{}";
