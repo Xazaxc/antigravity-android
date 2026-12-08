@@ -126,6 +126,13 @@ if command -v node >/dev/null 2>&1; then
         fi
         i=$((i + 1))
     done
+    if [ -f "$SCRIPT_DIR/liquid_glass.js" ]; then
+        if node --check "$SCRIPT_DIR/liquid_glass.js"; then
+            printf '  ok   %s\n' "liquid_glass.js"
+        else
+            die "node --check failed: liquid_glass.js"
+        fi
+    fi
 else
     printf 'node not found; skipped node --check\n'
 fi
