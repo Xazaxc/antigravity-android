@@ -1,0 +1,90 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'app/**'
+      - 'web/**'
+      - 'config/**'
+      - 'build/**'
+      - 'core/**'
+      - 'patches/**'
+      - 'plugins/**'
+      - 'env/**'
+      - 'build.sh'
+      - '.github/workflows/build-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configure Android Build Tools
+        run: |
+          BUILD_TOOLS_DIR=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/"* | sort -V | tail -n 1)
+          echo "Using Android build-tools: $BUILD_TOOLS_DIR"
+          echo "$BUILD_TOOLS_DIR" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq aapt zip unzip file
+
+      - name: Configure Signing Keystore
+        env:
+          AGY_KEYSTORE_BASE64: ${{ secrets.AGY_KEYSTORE_BASE64 }}
+          AGY_KEY_ALIAS: ${{ secrets.AGY_KEY_ALIAS }}
+          AGY_KEY_PASS: ${{ secrets.AGY_KEY_PASS }}
+          AGY_STORE_PASS: ${{ secrets.AGY_STORE_PASS }}
+        run: |
+          if [ -n "$AGY_KEYSTORE_BASE64" ]; then
+            echo "$AGY_KEYSTORE_BASE64" | base64 -d > /tmp/release.p12
+            cat > /tmp/signing.env <<EOF
+          KEYSTORE=/tmp/release.p12
+          KEY_ALIAS=${AGY_KEY_ALIAS}
+          KEY_PASS=${AGY_KEY_PASS}
+          STORE_PASS=${AGY_STORE_PASS}
+          EOF
+            echo "SIGNING_ENV=/tmp/signing.env" >> "$GITHUB_ENV"
+          else
+            echo "::warning::AGY_KEYSTORE_BASE64 not set; falling back to debug keystore"
+          fi
+
+      - name: Build APK
+        run: |
+          chmod +x build.sh web/build.sh
+          ./build.sh
+          ls -lh dist/
+
+      - name: Read Version Metadata
+        id: meta
+        run: |
+          VER=$(grep -oP 'android:versionName="\K[^"]+' app/src/main/AndroidManifest.xml)
+          CODE=$(grep -oP 'android:versionCode="\K[^"]+' app/src/main/AndroidManifest.xml)
+          TAG="v${VER}-build.${GITHUB_RUN_NUMBER}"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "code=${CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Antigravity Android ${{ steps.meta.outputs.version }} (build #${{ github.run_number }})"
+          body: |
+            Automated custom build from `Xazaxc/antigravity-android` (versionCode `${{ steps.meta.outputs.code }}`).
+            Includes mobile UI polish & personal signing key.
+          files: |
+            dist/agy.apk

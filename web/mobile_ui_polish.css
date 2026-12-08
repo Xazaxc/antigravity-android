@@ -1,0 +1,398 @@
+/*
+ * mobile_ui_polish.css - Responsive mobile & display-zoom layout polish for Antigravity Android.
+ * Fixes:
+ *   1. Small / cramped titles in mobile title bar, breadcrumbs, and settings headings.
+ *   2. Squished 1-2 word-per-line descriptions next to wide dropdowns/controls in Settings.
+ *   3. Consistent, readable font scaling that stays clean even when app font size (12px/14px/etc.) changes.
+ *   4. Adaptive sizing based on live viewport width (html[data-agy-vp="xs|sm|md"]).
+ */
+
+:root {
+  --agy-title-size: clamp(1.06rem, 4.4vw, 1.24rem);
+  --agy-section-title-size: clamp(0.96rem, 4vw, 1.12rem);
+  --agy-body-size: clamp(0.85rem, 3.6vw, 0.95rem);
+  --agy-subtext-size: clamp(0.78rem, 3.3vw, 0.86rem);
+  --agy-pad-x: 14px;
+  --agy-row-gap: 8px;
+}
+
+html[data-agy-vp="xs"] {
+  --agy-title-size: clamp(1.02rem, 4.6vw, 1.15rem);
+  --agy-section-title-size: clamp(0.94rem, 4.1vw, 1.06rem);
+  --agy-body-size: clamp(0.82rem, 3.7vw, 0.9rem);
+  --agy-subtext-size: clamp(0.76rem, 3.3vw, 0.82rem);
+  --agy-pad-x: 12px;
+  --agy-row-gap: 6px;
+}
+
+/* Keep Tailwind font tokens bounded on mobile so changing fontSize (12px/14px) never breaks layout */
+@media (max-width: 768px) {
+  :root {
+    --text-xs: clamp(11.5px, calc(0.6875rem * var(--app-font-scale, 1)), 13.5px);
+    --text-sm: clamp(13px, calc(0.78rem * var(--app-font-scale, 1)), 15px);
+    --text-base: clamp(14px, calc(0.875rem * var(--app-font-scale, 1)), 16.5px);
+  }
+}
+
+/* =========================================================================
+ * 1. Top Mobile Title Bar & Breadcrumb / Page Titles
+ * ========================================================================= */
+[data-testid="mobile-title-bar"] {
+  min-height: calc(52px + env(safe-area-inset-top)) !important;
+  height: auto !important;
+  padding-top: max(env(safe-area-inset-top), 4px) !important;
+  padding-bottom: 4px !important;
+  padding-left: 8px !important;
+  padding-right: 10px !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+
+[data-testid="mobile-title-bar"] > div:first-child {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  gap: 6px !important;
+}
+
+[data-testid="mobile-title-bar"] > div:last-child {
+  gap: 2px !important;
+  flex-shrink: 0 !important;
+}
+
+[data-testid="mobile-back-stack-header"] {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  gap: 8px !important;
+  padding-left: 2px !important;
+  padding-right: 4px !important;
+}
+
+[data-testid="mobile-back-stack-title"],
+[data-testid="mobile-plugin-view-title"] {
+  font-size: var(--agy-title-size) !important;
+  font-weight: 650 !important;
+  line-height: 1.28 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--foreground) !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+[data-testid="mobile-back-stack-eyebrow"] {
+  font-size: var(--agy-subtext-size) !important;
+  line-height: 1.2 !important;
+}
+
+[data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  font-size: var(--agy-title-size) !important;
+  font-weight: 600 !important;
+  color: var(--foreground) !important;
+}
+
+[data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] ol {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+[data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] li {
+  min-width: 0 !important;
+  font-size: inherit !important;
+}
+
+[data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] button,
+[data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] span,
+[data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] a {
+  font-size: var(--agy-title-size) !important;
+  line-height: 1.28 !important;
+  height: auto !important;
+  min-height: 30px !important;
+  min-width: 0 !important;
+}
+
+/* =========================================================================
+ * 2. Settings Shell, Headings, Navigation & Anti-Squish Rows
+ * ========================================================================= */
+@media (max-width: 768px) {
+  .settings-modal-backdrop {
+    padding: 0 !important;
+  }
+
+  .settings-modal-backdrop > [role="dialog"],
+  [aria-label="Settings"] {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100% !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+  }
+}
+
+[data-agy-settings-surface="1"],
+[aria-label="Settings"],
+[data-testid="settings-sidebar"] {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* Make Settings main headings clear, readable, and properly scaled */
+[data-testid="settings-sidebar"] h1,
+[data-testid="settings-sidebar"] h2,
+[data-agy-settings-surface="1"] h1,
+[data-agy-settings-surface="1"] h2,
+[aria-label="Settings"] h1,
+[aria-label="Settings"] h2 {
+  font-size: var(--agy-title-size) !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--foreground) !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  margin-bottom: 4px !important;
+}
+
+[data-agy-settings-surface="1"] h3,
+[aria-label="Settings"] h3 {
+  font-size: var(--agy-section-title-size) !important;
+  font-weight: 600 !important;
+  line-height: 1.32 !important;
+  color: var(--foreground) !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Settings navigation items: prevent clipped labels, comfortable touch target */
+[data-testid^="settings-nav-item-"] {
+  min-height: 44px !important;
+  padding: 9px var(--agy-pad-x) !important;
+  gap: 8px !important;
+  font-size: var(--agy-body-size) !important;
+  line-height: 1.35 !important;
+  height: auto !important;
+  max-width: 100% !important;
+}
+
+[data-testid^="settings-nav-item-"] > span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.35 !important;
+}
+
+/* Settings search box */
+[data-testid="settings-search-input"] {
+  font-size: var(--agy-body-size) !important;
+  min-height: 38px !important;
+}
+
+/* Settings rows (tU & custom rows): prevent text from ever squishing into 1-2 words per line */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between,
+[aria-label="Settings"] div.w-full.flex.justify-between,
+[data-testid$="-setting-row"],
+[data-testid="orchestrator-mode"],
+[data-testid="orchestrator-model"],
+[data-testid="orchestrator-executor-model"] {
+  flex-wrap: wrap !important;
+  row-gap: var(--agy-row-gap) !important;
+  column-gap: 12px !important;
+  padding: 12px var(--agy-pad-x) !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Stack rows vertically when they hold wide controls (dropdown pills, selects, inputs, segmented controls) */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"]),
+[aria-label="Settings"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"]),
+[data-testid="orchestrator-mode"],
+[data-testid="orchestrator-model"],
+[data-testid="orchestrator-executor-model"] {
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+/* Label & description column: guarantee at least 210px before wrapping so text never squishes */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.min-w-0.flex-1,
+[aria-label="Settings"] div.w-full.flex.justify-between > div.min-w-0.flex-1,
+[data-testid$="-setting-row"] > div.min-w-0.flex-1,
+[data-testid="orchestrator-mode"] > div.min-w-0.flex-1,
+[data-testid="orchestrator-model"] > div.min-w-0.flex-1,
+[data-testid="orchestrator-executor-model"] > div.min-w-0.flex-1 {
+  flex: 1 1 230px !important;
+  min-width: min(100%, 210px) !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  font-size: var(--agy-body-size) !important;
+  line-height: 1.45 !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+
+/* Title inside setting row */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.min-w-0.flex-1 > div:first-child,
+[aria-label="Settings"] div.w-full.flex.justify-between > div.min-w-0.flex-1 > div:first-child {
+  font-size: var(--agy-body-size) !important;
+  font-weight: 550 !important;
+  line-height: 1.38 !important;
+  flex-wrap: wrap !important;
+}
+
+/* Description inside setting row */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.min-w-0.flex-1 > span.text-muted-foreground,
+[aria-label="Settings"] div.w-full.flex.justify-between > div.min-w-0.flex-1 > span.text-muted-foreground {
+  font-size: var(--agy-subtext-size) !important;
+  line-height: 1.48 !important;
+  display: block !important;
+  margin-top: 2px !important;
+}
+
+/* Prevent label/description text inside settings rows from being truncated or broken mid-word */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.min-w-0.flex-1 span,
+[aria-label="Settings"] div.w-full.flex.justify-between > div.min-w-0.flex-1 span,
+[data-testid$="-setting-row"] > div.min-w-0.flex-1 span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+
+/* Right-hand control wrapper inside settings rows */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.shrink-0,
+[aria-label="Settings"] div.w-full.flex.justify-between > div.shrink-0,
+[data-testid$="-setting-row"] > div.shrink-0,
+[data-testid="orchestrator-mode"] > div.shrink-0,
+[data-testid="orchestrator-model"] > div.shrink-0,
+[data-testid="orchestrator-executor-model"] > div.shrink-0 {
+  flex: 0 1 auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  align-self: flex-start !important;
+}
+
+/* Keep switch rows compact & aligned right */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between:has([role="switch"]) > div.shrink-0,
+[aria-label="Settings"] div.w-full.flex.justify-between:has([role="switch"]) > div.shrink-0 {
+  align-self: center !important;
+  margin-left: auto !important;
+}
+
+/* Normalize buttons, dropdown triggers, selects, and inputs inside Settings */
+[data-agy-settings-surface="1"] .agy-select-trigger,
+[aria-label="Settings"] .agy-select-trigger {
+  max-width: 100% !important;
+  min-height: 36px !important;
+  padding: 6px 12px !important;
+  font-size: var(--agy-body-size) !important;
+  line-height: 1.3 !important;
+}
+
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger),
+[aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger) {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 34px !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  font-size: var(--agy-body-size) !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+[data-agy-settings-surface="1"] input:not([type="checkbox"]):not([type="radio"]),
+[data-agy-settings-surface="1"] select,
+[data-agy-settings-surface="1"] textarea,
+[data-agy-settings-surface="1"] [role="combobox"],
+[aria-label="Settings"] input:not([type="checkbox"]):not([type="radio"]),
+[aria-label="Settings"] select,
+[aria-label="Settings"] textarea,
+[aria-label="Settings"] [role="combobox"] {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  font-size: var(--agy-body-size) !important;
+  box-sizing: border-box !important;
+}
+
+/* Keep badges tidy and never oversized */
+[data-testid="settings-row-badge"] {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  font-size: 0.7rem !important;
+  padding: 2px 7px !important;
+  line-height: 1.15 !important;
+}
+
+[data-testid="settings-app-version-card"] {
+  max-width: calc(100vw - 24px) !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  font-size: var(--agy-subtext-size) !important;
+}
+
+/* Prevent horizontal overflow inside settings content padding wrappers */
+[data-agy-settings-surface="1"] .p-6,
+[data-agy-settings-surface="1"] .p-8,
+[aria-label="Settings"] .p-6,
+[aria-label="Settings"] .p-8 {
+  padding: var(--agy-pad-x) !important;
+}
+
+[data-agy-settings-surface="1"] .px-6,
+[data-agy-settings-surface="1"] .px-8,
+[aria-label="Settings"] .px-6,
+[aria-label="Settings"] .px-8 {
+  padding-left: var(--agy-pad-x) !important;
+  padding-right: var(--agy-pad-x) !important;
+}
+
+/* =========================================================================
+ * 3. General Mobile & Display-Zoom Anti-Overlap Guards (Chat, Cards & Popovers)
+ * ========================================================================= */
+html[data-agy-vp="xs"] [data-testid="agent-input-box"],
+html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Keep composer bottom action bars from overflowing/overlapping on high zoom */
+html[data-agy-vp="xs"] [data-testid="agent-input-box"] .flex.items-center.justify-between {
+  flex-wrap: wrap !important;
+  row-gap: 6px !important;
+  column-gap: 6px !important;
+}
+
+/* Keep chat messages, cards, code blocks, and tables neatly contained */
+[data-testid="agent-message-bubble"],
+[data-testid="agent-response"],
+[data-testid="artifact-card"] {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+
+[data-testid="agent-response"] pre,
+[data-testid="agent-response"] table {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
+
+/* Ensure dropdown menus & model selector popovers stay within viewport */
+[data-testid="model-selector-panel"],
+[role="menu"],
+[role="listbox"] {
+  max-width: calc(100vw - 16px) !important;
+  box-sizing: border-box !important;
+}
