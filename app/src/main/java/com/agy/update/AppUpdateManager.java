@@ -385,68 +385,6 @@ public final class AppUpdateManager {
             if (manual) {
                 showToast("Upstream v" + remoteVer + " available — rebuild fork to update");
             }
-            return;
-            JSONObject chosenAsset = selectApkAsset(assets);
-            if (chosenAsset == null) {
-                updateState(STATE_IDLE, null);
-                if (manual) {
-                    showToast("Release v" + remoteVer + " has no APK asset yet");
-                }
-                return;
-            }
-
-            String downloadUrl = chosenAsset.optString("browser_download_url", "");
-            long expectedSize = chosenAsset.optLong("size", -1L);
-            if (downloadUrl.isEmpty()) {
-                updateState(STATE_IDLE, null);
-                return;
-            }
-
-            File stagedApk = getStagedApkFile(appContext);
-            File stagedMeta = getStagedMetaFile(appContext);
-            if (stagedApk.isFile() && (expectedSize <= 0L || stagedApk.length() == expectedSize)
-                    && isValidApkArchive(stagedApk)) {
-                PackageInfo archiveInfo = appContext.getPackageManager()
-                        .getPackageArchiveInfo(stagedApk.getAbsolutePath(), 0);
-                if (archiveInfo != null && remoteVer.equals(normalizeVersion(archiveInfo.versionName))) {
-                    writeStagedMeta(stagedMeta, remoteVer, stagedApk.length());
-                    updateState(STATE_READY, remoteVer);
-                    if (manual) {
-                        showToast("Update v" + remoteVer + " ready to install");
-                    }
-                    return;
-                }
-            }
-
-            updateState(STATE_AVAILABLE, remoteVer);
-            updateState(STATE_DOWNLOADING, remoteVer);
-
-            File partFile = new File(getOtaDir(appContext), "update.apk.part");
-            if (partFile.exists()) {
-                partFile.delete();
-            }
-
-            downloadBinaryFollowRedirects(downloadUrl, partFile, expectedSize);
-
-            if (!isValidApkArchive(partFile)) {
-                partFile.delete();
-                throw new IllegalStateException("Downloaded APK failed archive verification");
-            }
-
-            if (stagedApk.exists() && !stagedApk.delete()) {
-                throw new IllegalStateException("Cannot replace previous staged APK");
-            }
-            if (!partFile.renameTo(stagedApk)) {
-                copyFile(partFile, stagedApk);
-                partFile.delete();
-            }
-
-            writeStagedMeta(stagedMeta, remoteVer, stagedApk.length());
-            Log.i(TAG, "Update v" + remoteVer + " downloaded (" + stagedApk.length() + " bytes)");
-            updateState(STATE_READY, remoteVer);
-            if (manual) {
-                showToast("Update v" + remoteVer + " downloaded — tap Restart to Update");
-            }
         } catch (Throwable t) {
             Log.w(TAG, "Update check failed: " + t.getMessage());
             updateState(STATE_IDLE, null);
