@@ -108,6 +108,11 @@
         setTimeout(refreshStatus, 300);
       });
       refreshStatus();
+      if (!window.__agAdbPollTimer) {
+        window.__agAdbPollTimer = setInterval(function () {
+          if (doc.getElementById("agy-settings-adb-section")) refreshStatus();
+        }, 2000);
+      }
     } catch (_) {}
   }
 
