@@ -26,13 +26,7 @@ html[data-agy-vp="xs"] {
   --agy-row-gap: 6px;
 }
 
-@media (max-width: 768px) {
-  :root {
-    --text-xs: clamp(11.5px, calc(0.6875rem * var(--app-font-scale, 1)), 13.5px);
-    --text-sm: clamp(13px, calc(0.78rem * var(--app-font-scale, 1)), 15px);
-    --text-base: clamp(14px, calc(0.875rem * var(--app-font-scale, 1)), 16.5px);
-  }
-}
+/* Keep Antigravity's native --text-xs/--text-sm/--text-base dynamic so Settings -> Font size works live */
 
 /* =========================================================================
  * 1. Top Mobile Title Bar & Breadcrumb / Page Titles
@@ -359,8 +353,8 @@ html[data-agy-vp="xs"] {
   line-height: 1.3 !important;
 }
 
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger),
-[aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger) {
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]),
+[aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]) {
   max-width: 100% !important;
   min-width: 0 !important;
   height: auto !important;
@@ -372,6 +366,22 @@ html[data-agy-vp="xs"] {
   white-space: normal !important;
   word-break: normal !important;
   overflow-wrap: break-word !important;
+}
+
+/* Keep theme color picker swatches compact & aligned across Background / Foreground / Accent */
+[data-agy-settings-surface="1"] button[aria-label$="color picker"],
+[aria-label="Settings"] button[aria-label$="color picker"] {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  padding: 0 !important;
+  border-radius: 4px !important;
+}
+
+[data-agy-settings-surface="1"] div.flex.items-center.gap-2:has(button[aria-label$="color picker"]) > span.invisible,
+[aria-label="Settings"] div.flex.items-center.gap-2:has(button[aria-label$="color picker"]) > span.invisible {
+  display: none !important;
 }
 
 [data-agy-settings-surface="1"] input:not([type="checkbox"]):not([type="radio"]),
