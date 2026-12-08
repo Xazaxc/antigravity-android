@@ -1,79 +1,73 @@
 /*
- * liquid_glass.css - Minimal, ultra-translucent iOS 26/27 Liquid Glass buttons
+ * liquid_glass.css - Ultra-thin, crystal-clear iOS 26/27 Liquid Glass buttons
  * for Antigravity Android.
  *
  * Design principles:
  *   - Keeps Antigravity's exact layout, backgrounds, cards, chat bubbles,
  *     sidebar, and Settings structure 100% clean and untouched.
- *   - Applies thin, crystal-clear Liquid Glass material ONLY to buttons &
- *     interactive controls (hairline specular rim, subtle top bevel, light
- *     GPU backdrop-filter blur, touch shimmer on press, and jelly spring).
+ *   - Applies thin, genuinely transparent Liquid Glass material ONLY to buttons
+ *     & interactive controls: near-clear center so background shows through,
+ *     crisp hairline specular rim, subtle blur, touch shimmer, and jelly spring.
  */
 
 /* =========================================================================
- * 1. Adaptive Translucent Glass Button Tokens (Dark & Light)
+ * 1. Adaptive Crystal-Clear Glass Button Tokens (Dark & Light)
  * ========================================================================= */
 :root,
 html:not([data-lg-theme]).dark,
 html[data-lg-theme="dark"],
 body.theme-dark {
-  --lg-btn-fill: rgb(255 255 255 / 0.07);
-  --lg-btn-fill-hover: rgb(255 255 255 / 0.13);
-  --lg-btn-fill-pressed: rgb(255 255 255 / 0.20);
-  --lg-btn-blur: 10px;
-  --lg-btn-saturate: 1.85;
-  --lg-btn-brightness: 1.06;
-  --lg-btn-edge: rgb(255 255 255 / 0.16);
+  --lg-btn-fill: rgb(255 255 255 / 0.025);
+  --lg-btn-fill-hover: rgb(255 255 255 / 0.08);
+  --lg-btn-fill-pressed: rgb(255 255 255 / 0.16);
+  --lg-btn-blur: 8px;
+  --lg-btn-saturate: 1.4;
+  --lg-btn-edge: rgb(255 255 255 / 0.14);
   --lg-btn-rim:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.30),
-    inset 0 -0.75px 0.75px rgb(0 0 0 / 0.24);
+    inset 0 0.75px 0 rgb(255 255 255 / 0.34),
+    inset 0 -0.5px 0 rgb(255 255 255 / 0.08);
   --lg-btn-shadow:
-    0 2px 8px rgb(0 0 0 / 0.18),
-    0 0.5px 1.5px rgb(0 0 0 / 0.14);
+    0 1.5px 6px rgb(0 0 0 / 0.16);
   --lg-btn-sheen: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 0.14) 0%,
-    rgb(255 255 255 / 0.02) 48%,
-    rgb(255 255 255 / 0.08) 100%
+    140deg,
+    rgb(255 255 255 / 0.08) 0%,
+    rgb(255 255 255 / 0.0) 45%,
+    rgb(255 255 255 / 0.03) 100%
   );
-  --lg-glow: rgb(255 255 255 / 0.30);
+  --lg-glow: rgb(255 255 255 / 0.28);
   --lg-green: #30d158;
-  --lg-track: rgb(120 120 128 / 0.34);
   --lg-thumb: #ffffff;
-  --lg-thumb-shadow: 0 2px 6px rgb(0 0 0 / 0.30), 0 0.5px 1px rgb(0 0 0 / 0.18);
+  --lg-thumb-shadow: 0 2px 5px rgb(0 0 0 / 0.28), 0 0.5px 1px rgb(0 0 0 / 0.16);
 }
 
 html:not([data-lg-theme]).light,
 html[data-lg-theme="light"],
 body.theme-light {
-  --lg-btn-fill: rgb(255 255 255 / 0.38);
-  --lg-btn-fill-hover: rgb(255 255 255 / 0.58);
-  --lg-btn-fill-pressed: rgb(255 255 255 / 0.78);
-  --lg-btn-blur: 10px;
-  --lg-btn-saturate: 1.9;
-  --lg-btn-brightness: 1.03;
-  --lg-btn-edge: rgb(15 23 42 / 0.10);
+  --lg-btn-fill: rgb(255 255 255 / 0.24);
+  --lg-btn-fill-hover: rgb(255 255 255 / 0.44);
+  --lg-btn-fill-pressed: rgb(255 255 255 / 0.68);
+  --lg-btn-blur: 8px;
+  --lg-btn-saturate: 1.5;
+  --lg-btn-edge: rgb(15 23 42 / 0.09);
   --lg-btn-rim:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.90),
-    inset 0 -0.75px 1px rgb(15 23 42 / 0.08);
+    inset 0 0.75px 0 rgb(255 255 255 / 0.85),
+    inset 0 -0.5px 0 rgb(15 23 42 / 0.06);
   --lg-btn-shadow:
-    0 2px 8px rgb(15 23 42 / 0.07),
-    0 0.5px 1.5px rgb(15 23 42 / 0.05);
+    0 1.5px 6px rgb(15 23 42 / 0.06);
   --lg-btn-sheen: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 0.52) 0%,
-    rgb(255 255 255 / 0.08) 48%,
-    rgb(255 255 255 / 0.28) 100%
+    140deg,
+    rgb(255 255 255 / 0.36) 0%,
+    rgb(255 255 255 / 0.04) 45%,
+    rgb(255 255 255 / 0.18) 100%
   );
-  --lg-glow: rgb(255 255 255 / 0.72);
+  --lg-glow: rgb(255 255 255 / 0.65);
   --lg-green: #34c759;
-  --lg-track: rgb(120 120 128 / 0.22);
   --lg-thumb: #ffffff;
-  --lg-thumb-shadow: 0 2px 6px rgb(15 23 42 / 0.16), 0 0.5px 1px rgb(15 23 42 / 0.08);
+  --lg-thumb-shadow: 0 2px 5px rgb(15 23 42 / 0.14), 0 0.5px 1px rgb(15 23 42 / 0.08);
 }
 
 /* =========================================================================
- * 2. Liquid Glass Buttons ONLY (thin, crystal-clear, layout-preserving)
+ * 2. Liquid Glass Buttons ONLY (thin, clear, uniform geometry)
  * ========================================================================= */
 [data-testid="mobile-search-conversations"],
 [data-testid="mobile-open-settings"],
@@ -84,13 +78,13 @@ body.theme-light {
 [data-testid="agent-input-box"] button:not(.bg-primary),
 .agy-scroll-bottom,
 [data-agy-settings-surface="1"] .agy-select-trigger,
-[aria-label="Settings"] .agy-select-trigger,
+[role="dialog"][aria-label="Settings"] .agy-select-trigger,
 [data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not(.bg-primary),
-[aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not(.bg-primary) {
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not(.bg-primary) {
   background-color: var(--lg-btn-fill) !important;
   background-image: var(--lg-btn-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) brightness(var(--lg-btn-brightness)) !important;
-  backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) brightness(var(--lg-btn-brightness)) !important;
+  -webkit-backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
+  backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
   border: 0.5px solid var(--lg-btn-edge) !important;
   box-shadow: var(--lg-btn-rim), var(--lg-btn-shadow) !important;
   transition:
@@ -99,18 +93,25 @@ body.theme-light {
     box-shadow 180ms ease !important;
 }
 
-/* Keep the 4 mobile header icon buttons cleanly circular */
+/* Enforce identical 40x40 circular geometry across all mobile header icon buttons */
 [data-testid="mobile-search-conversations"],
 [data-testid="mobile-open-settings"],
 [data-testid="mobile-reload-app"],
 [data-testid="mobile-toggle-aux-sidebar"] {
   border-radius: 9999px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
 }
 
 /* Primary/accent buttons keep their accent color + gain subtle glass sheen & spring */
 [data-testid="agent-input-box"] button.bg-primary,
 [data-agy-settings-surface="1"] button.bg-primary,
-[aria-label="Settings"] button.bg-primary {
+[role="dialog"][aria-label="Settings"] button.bg-primary {
   background-image: var(--lg-btn-sheen) !important;
   box-shadow: var(--lg-btn-rim), var(--lg-btn-shadow) !important;
   transition:

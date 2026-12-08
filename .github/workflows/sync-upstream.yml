@@ -27,11 +27,6 @@ jobs:
           git fetch upstream main
           BEFORE=$(git rev-parse HEAD)
           git merge upstream/main -X ours --no-edit -m "chore: sync upstream Yhoanes/antigravity-android"
-          sed -i 's|Yhoanes/antigravity-android|Xazaxc/antigravity-android|g' app/src/main/java/com/agy/update/AppUpdateManager.java
-          if ! git diff --quiet; then
-            git add app/src/main/java/com/agy/update/AppUpdateManager.java
-            git commit --amend --no-edit
-          fi
           AFTER=$(git rev-parse HEAD)
           if [ "$BEFORE" != "$AFTER" ]; then
             git push origin main

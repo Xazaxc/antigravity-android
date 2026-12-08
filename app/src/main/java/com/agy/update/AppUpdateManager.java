@@ -57,8 +57,10 @@ public final class AppUpdateManager {
     public static final String STATE_READY = "ready";
 
     private static final String RELEASES_LATEST_URL =
-            "https://api.github.com/repos/Xazaxc/antigravity-android/releases/latest";
-    private static final String USER_AGENT = "Antigravity-Android-Updater/2.38.7";
+            "https://api.github.com/repos/Yhoanes/antigravity-android/releases/latest";
+    private static final String RELEASES_HTML_URL =
+            "https://github.com/Yhoanes/antigravity-android/releases/latest";
+    private static final String USER_AGENT = "Antigravity-Android-Updater/2.38.8";
     private static final long MIN_AUTO_CHECK_GAP_MS = 45_000L;
     private static final String UPDATES_CHANNEL_ID = "agy_updates_channel";
     private static final String UPDATE_NOTIFICATION_TAG = "agy_ota_ready";
@@ -224,7 +226,7 @@ public final class AppUpdateManager {
             }
         } catch (Throwable ignored) {
         }
-        return "2.38.7";
+        return "2.38.8";
     }
 
     public static String normalizeVersion(String raw) {
@@ -376,7 +378,14 @@ public final class AppUpdateManager {
                 return;
             }
 
-            JSONArray assets = release.optJSONArray("assets");
+            // Fork builds use custom UI & signing key: notify that upstream has a newer
+            // release so the user can trigger a fork rebuild instead of overwriting with
+            // an incompatible upstream APK.
+            updateState(STATE_AVAILABLE, remoteVer);
+            if (manual) {
+                showToast("Upstream v" + remoteVer + " available — rebuild fork to update");
+            }
+            return;
             JSONObject chosenAsset = selectApkAsset(assets);
             if (chosenAsset == null) {
                 updateState(STATE_IDLE, null);
@@ -578,6 +587,16 @@ public final class AppUpdateManager {
 
     public void applyUpdate() {
         cancelUpdateReadyNotification();
+        if (STATE_AVAILABLE.equals(stateType)) {
+            try {
+                Intent viewIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_HTML_URL));
+                viewIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                appContext.startActivity(viewIntent);
+            } catch (Throwable t) {
+                showToast("Upstream release: " + RELEASES_HTML_URL);
+            }
+            return;
+        }
         final File apk = getStagedApkFile(appContext);
         if (!apk.isFile() || !isValidApkArchive(apk)) {
             checkForUpdates(true);
