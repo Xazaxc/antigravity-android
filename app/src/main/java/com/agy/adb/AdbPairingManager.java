@@ -101,8 +101,19 @@ public final class AdbPairingManager {
 
     public synchronized void startPairing() {
         if (!isAdbInstalled()) {
-            lastMessage = "adb not installed (run: pkg install android-tools)";
-            postNotification("adb binary not found", lastMessage, false);
+            lastMessage = "Installing ADB tools...";
+            postNotification("Installing ADB tools...", "Downloading android-tools automatically", false);
+            executor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    if (autoInstallAdb()) {
+                        startPairing();
+                    } else {
+                        lastMessage = "Failed to install ADB tools (check internet connection)";
+                        postNotification("ADB install failed", lastMessage, false);
+                    }
+                }
+            });
             return;
         }
         if (discovering) {
@@ -439,7 +450,43 @@ public final class AdbPairingManager {
 
     private boolean isAdbInstalled() {
         File f = getAdbBinary();
+        if (f.exists() && !f.canExecute()) {
+            try {
+                f.setExecutable(true, false);
+            } catch (Throwable ignored) {}
+        }
         return f.exists() && f.canExecute();
+    }
+
+    private boolean autoInstallAdb() {
+        try {
+            File filesDir = appContext.getFilesDir();
+            File pkgBin = new File(filesDir, "usr/bin/pkg");
+            File shBin = new File(filesDir, "usr/bin/sh");
+            if (!pkgBin.exists() || !shBin.exists()) return false;
+            ProcessBuilder pb = new ProcessBuilder(
+                    shBin.getAbsolutePath(), "-c",
+                    "pkg update && pkg install android-tools"
+            );
+            pb.redirectErrorStream(true);
+            pb.environment().put("HOME", filesDir.getAbsolutePath());
+            pb.environment().put("PREFIX", new File(filesDir, "usr").getAbsolutePath());
+            pb.environment().put("TMPDIR", new File(filesDir, "usr/tmp").getAbsolutePath());
+            pb.environment().put("PATH", new File(filesDir, "usr/bin").getAbsolutePath() + ":/system/bin");
+            pb.environment().put("LD_LIBRARY_PATH", new File(filesDir, "usr/lib").getAbsolutePath());
+            Process p = pb.start();
+            try (BufferedReader br = new BufferedReader(
+                    new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+                while (br.readLine() != null) {
+                    // drain output
+                }
+            }
+            p.waitFor();
+            return isAdbInstalled();
+        } catch (Throwable t) {
+            Log.e(TAG, "autoInstallAdb failed", t);
+            return false;
+        }
     }
 
     private static String parseConnectedDevice(String devicesOut) {
