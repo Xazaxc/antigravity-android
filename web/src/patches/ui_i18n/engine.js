@@ -30,7 +30,7 @@ var SKIP_TAGS = {
   TEXTAREA: 1
 };
 
-var lowerDictCache = { en: null, es: null, ru: null, ar: null, 'zh-cn': null, 'zh-tw': null };
+var lowerDictCache = { en: null, id: null, es: null, ru: null, ar: null, 'zh-cn': null, 'zh-tw': null };
 var isMutatingDom = false;
 var i18nObserver = null;
 var pendingRoots = [];
@@ -38,6 +38,7 @@ var flushScheduled = false;
 
 function getActiveDict(lang) {
   if (lang === 'en') return (typeof DICT_EN !== 'undefined') ? DICT_EN : null;
+  if (lang === 'id') return (typeof DICT_ID !== 'undefined') ? DICT_ID : null;
   if (lang === 'es') return (typeof DICT_ES !== 'undefined') ? DICT_ES : null;
   if (lang === 'ru') return (typeof DICT_RU !== 'undefined') ? DICT_RU : null;
   if (lang === 'ar') return (typeof DICT_AR !== 'undefined') ? DICT_AR : null;

@@ -16,7 +16,12 @@ function ruPlural(n, one, few, many) {
 
 function translateEffortWord(lvl, lang) {
   var k = String(lvl || '').trim().toLowerCase();
-  if (lang === 'es') {
+  if (lang === 'id') {
+    if (k === 'extra high') return 'Sangat Tinggi';
+    if (k === 'high') return 'Tinggi';
+    if (k === 'medium') return 'Sedang';
+    if (k === 'low') return 'Rendah';
+  } else if (lang === 'es') {
     if (k === 'extra high') return 'Muy alto';
     if (k === 'high') return 'Alto';
     if (k === 'medium') return 'Medio';

@@ -25,8 +25,11 @@ public final class AppLanguageManager {
         }
         String m = mode.trim().toLowerCase(Locale.US).replace('_', '-');
         if ("en".equals(m) || "es".equals(m) || "ru".equals(m) || "ar".equals(m)
-                || "zh-cn".equals(m) || "zh-tw".equals(m) || "auto".equals(m)) {
+                || "id".equals(m) || "zh-cn".equals(m) || "zh-tw".equals(m) || "auto".equals(m)) {
             return m;
+        }
+        if (m.startsWith("id") || m.startsWith("in")) {
+            return "id";
         }
         if (m.startsWith("ru")) {
             return "ru";
@@ -80,6 +83,9 @@ public final class AppLanguageManager {
             String sys = loc.getLanguage();
             if (sys != null) {
                 String lower = sys.trim().toLowerCase(Locale.US);
+                if (lower.startsWith("id") || lower.startsWith("in")) {
+                    return "id";
+                }
                 if (lower.startsWith("ar")) {
                     return "ar";
                 }
