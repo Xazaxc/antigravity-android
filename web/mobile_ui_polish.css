@@ -1,10 +1,11 @@
 /*
  * mobile_ui_polish.css - Responsive mobile & display-zoom layout polish for Antigravity Android.
  * Fixes:
- *   1. Small / cramped titles in mobile title bar, breadcrumbs, and settings headings.
- *   2. Squished 1-2 word-per-line descriptions next to wide dropdowns/controls in Settings.
- *   3. Consistent, readable font scaling that stays clean even when app font size (12px/14px/etc.) changes.
- *   4. Adaptive sizing based on live viewport width (html[data-agy-vp="xs|sm|md"]).
+ *   1. Top mobile title bar spacing (prevents logo & search icon overlap).
+ *   2. Small / cramped titles in mobile title bar, breadcrumbs, and settings headings.
+ *   3. Squished 1-2 word-per-line descriptions next to wide dropdowns/buttons in Settings.
+ *   4. Eliminates vertical flex-basis stretching (no blank gaps in stacked Settings rows).
+ *   5. Prevents model name truncation ("G...") in bottom chat composer toolbar.
  */
 
 :root {
@@ -25,7 +26,6 @@ html[data-agy-vp="xs"] {
   --agy-row-gap: 6px;
 }
 
-/* Keep Tailwind font tokens bounded on mobile so changing fontSize (12px/14px) never breaks layout */
 @media (max-width: 768px) {
   :root {
     --text-xs: clamp(11.5px, calc(0.6875rem * var(--app-font-scale, 1)), 13.5px);
@@ -42,21 +42,32 @@ html[data-agy-vp="xs"] {
   height: auto !important;
   padding-top: max(env(safe-area-inset-top), 4px) !important;
   padding-bottom: 4px !important;
-  padding-left: 8px !important;
+  padding-left: 10px !important;
   padding-right: 10px !important;
-  gap: 6px !important;
+  gap: 8px !important;
+  display: flex !important;
   align-items: center !important;
+  justify-content: space-between !important;
 }
 
 [data-testid="mobile-title-bar"] > div:first-child {
   min-width: 0 !important;
   flex: 1 1 auto !important;
-  gap: 6px !important;
+  gap: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+[data-testid="mobile-title-bar"] > div:first-child svg {
+  flex-shrink: 0 !important;
+  min-width: 18px !important;
 }
 
 [data-testid="mobile-title-bar"] > div:last-child {
-  gap: 2px !important;
+  gap: 4px !important;
   flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
 }
 
 [data-testid="mobile-back-stack-header"] {
@@ -114,7 +125,7 @@ html[data-agy-vp="xs"] {
 }
 
 /* =========================================================================
- * 2. Settings Shell, Headings, Navigation & Anti-Squish Rows
+ * 2. Settings Shell, Headings, Navigation & Clean Stacked Rows
  * ========================================================================= */
 @media (max-width: 768px) {
   .settings-modal-backdrop {
@@ -139,7 +150,6 @@ html[data-agy-vp="xs"] {
   box-sizing: border-box !important;
 }
 
-/* Make Settings main headings clear, readable, and properly scaled */
 [data-testid="settings-sidebar"] h1,
 [data-testid="settings-sidebar"] h2,
 [data-agy-settings-surface="1"] h1,
@@ -168,7 +178,6 @@ html[data-agy-vp="xs"] {
   overflow-wrap: break-word !important;
 }
 
-/* Settings navigation items: prevent clipped labels, comfortable touch target */
 [data-testid^="settings-nav-item-"] {
   min-height: 44px !important;
   padding: 9px var(--agy-pad-x) !important;
@@ -188,13 +197,12 @@ html[data-agy-vp="xs"] {
   line-height: 1.35 !important;
 }
 
-/* Settings search box */
 [data-testid="settings-search-input"] {
   font-size: var(--agy-body-size) !important;
   min-height: 38px !important;
 }
 
-/* Settings rows (tU & custom rows): prevent text from ever squishing into 1-2 words per line */
+/* Settings rows: compact vertical padding, no forced tall flex-basis */
 [data-agy-settings-surface="1"] div.w-full.flex.justify-between,
 [aria-label="Settings"] div.w-full.flex.justify-between,
 [data-testid$="-setting-row"],
@@ -204,40 +212,76 @@ html[data-agy-vp="xs"] {
   flex-wrap: wrap !important;
   row-gap: var(--agy-row-gap) !important;
   column-gap: 12px !important;
-  padding: 12px var(--agy-pad-x) !important;
+  padding: 10px var(--agy-pad-x) !important;
   min-width: 0 !important;
   max-width: 100% !important;
+  height: auto !important;
   box-sizing: border-box !important;
 }
 
-/* Stack rows vertically when they hold wide controls (dropdown pills, selects, inputs, segmented controls) */
-[data-agy-settings-surface="1"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"]),
-[aria-label="Settings"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"]),
+/* Row text column (horizontal mode, e.g. switch rows): wrap if narrower than 200px */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.min-w-0.flex-1,
+[aria-label="Settings"] div.w-full.flex.justify-between > div.min-w-0.flex-1,
+[data-testid$="-setting-row"] > div.min-w-0.flex-1 {
+  flex: 1 1 200px !important;
+  min-width: min(100%, 200px) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  font-size: var(--agy-body-size) !important;
+  line-height: 1.42 !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+
+/* Stack rows vertically when they hold wide controls (dropdowns, inputs, sliders, action buttons) */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])),
+[aria-label="Settings"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])),
 [data-testid="orchestrator-mode"],
 [data-testid="orchestrator-model"],
 [data-testid="orchestrator-executor-model"] {
   flex-direction: column !important;
   align-items: stretch !important;
+  justify-content: flex-start !important;
 }
 
-/* Label & description column: guarantee at least 210px before wrapping so text never squishes */
-[data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.min-w-0.flex-1,
-[aria-label="Settings"] div.w-full.flex.justify-between > div.min-w-0.flex-1,
-[data-testid$="-setting-row"] > div.min-w-0.flex-1,
+/* CRITICAL: in column mode, flex-basis applies to HEIGHT, so MUST be auto */
+[data-agy-settings-surface="1"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])) > div.min-w-0.flex-1,
+[aria-label="Settings"] div.w-full.flex.justify-between:has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])) > div.min-w-0.flex-1,
 [data-testid="orchestrator-mode"] > div.min-w-0.flex-1,
 [data-testid="orchestrator-model"] > div.min-w-0.flex-1,
 [data-testid="orchestrator-executor-model"] > div.min-w-0.flex-1 {
-  flex: 1 1 230px !important;
-  min-width: min(100%, 210px) !important;
-  max-width: 100% !important;
+  flex: 0 0 auto !important;
   width: 100% !important;
-  font-size: var(--agy-body-size) !important;
-  line-height: 1.45 !important;
-  overflow-wrap: break-word !important;
-  word-break: normal !important;
+  min-width: 0 !important;
+  height: auto !important;
 }
 
-/* Title inside setting row */
+@media (max-width: 768px) {
+  div.w-full.bg-transparent.flex.justify-between.gap-4:has(> div.min-w-0.flex-1):has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])) {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    row-gap: var(--agy-row-gap) !important;
+    height: auto !important;
+  }
+  div.w-full.bg-transparent.flex.justify-between.gap-4:has(> div.min-w-0.flex-1):has(.agy-select-trigger, select, input:not([type="checkbox"]):not([type="radio"]), textarea, [role="combobox"], [role="radiogroup"], [role="slider"], > div.shrink-0 button:not([role="switch"])) > div.min-w-0.flex-1 {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+  }
+  div.w-full.bg-transparent.flex.justify-between.gap-4:has(> div.min-w-0.flex-1) > div.min-w-0.flex-1 span {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  div.w-full.bg-transparent.flex.justify-between.gap-4:has(> div.min-w-0.flex-1) > div.shrink-0 {
+    flex: 0 0 auto !important;
+    align-self: flex-start !important;
+    max-width: 100% !important;
+  }
+}
+
 [data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.min-w-0.flex-1 > div:first-child,
 [aria-label="Settings"] div.w-full.flex.justify-between > div.min-w-0.flex-1 > div:first-child {
   font-size: var(--agy-body-size) !important;
@@ -246,16 +290,14 @@ html[data-agy-vp="xs"] {
   flex-wrap: wrap !important;
 }
 
-/* Description inside setting row */
 [data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.min-w-0.flex-1 > span.text-muted-foreground,
 [aria-label="Settings"] div.w-full.flex.justify-between > div.min-w-0.flex-1 > span.text-muted-foreground {
   font-size: var(--agy-subtext-size) !important;
-  line-height: 1.48 !important;
+  line-height: 1.45 !important;
   display: block !important;
   margin-top: 2px !important;
 }
 
-/* Prevent label/description text inside settings rows from being truncated or broken mid-word */
 [data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.min-w-0.flex-1 span,
 [aria-label="Settings"] div.w-full.flex.justify-between > div.min-w-0.flex-1 span,
 [data-testid$="-setting-row"] > div.min-w-0.flex-1 span {
@@ -266,20 +308,18 @@ html[data-agy-vp="xs"] {
   word-break: normal !important;
 }
 
-/* Right-hand control wrapper inside settings rows */
 [data-agy-settings-surface="1"] div.w-full.flex.justify-between > div.shrink-0,
 [aria-label="Settings"] div.w-full.flex.justify-between > div.shrink-0,
 [data-testid$="-setting-row"] > div.shrink-0,
 [data-testid="orchestrator-mode"] > div.shrink-0,
 [data-testid="orchestrator-model"] > div.shrink-0,
 [data-testid="orchestrator-executor-model"] > div.shrink-0 {
-  flex: 0 1 auto !important;
+  flex: 0 0 auto !important;
   max-width: 100% !important;
   min-width: 0 !important;
   align-self: flex-start !important;
 }
 
-/* Keep switch rows compact & aligned right */
 [data-agy-settings-surface="1"] div.w-full.flex.justify-between:has([role="switch"]) > div.shrink-0,
 [aria-label="Settings"] div.w-full.flex.justify-between:has([role="switch"]) > div.shrink-0 {
   align-self: center !important;
@@ -325,7 +365,6 @@ html[data-agy-vp="xs"] {
   box-sizing: border-box !important;
 }
 
-/* Keep badges tidy and never oversized */
 [data-testid="settings-row-badge"] {
   flex-shrink: 0 !important;
   white-space: nowrap !important;
@@ -341,7 +380,6 @@ html[data-agy-vp="xs"] {
   font-size: var(--agy-subtext-size) !important;
 }
 
-/* Prevent horizontal overflow inside settings content padding wrappers */
 [data-agy-settings-surface="1"] .p-6,
 [data-agy-settings-surface="1"] .p-8,
 [aria-label="Settings"] .p-6,
@@ -358,7 +396,7 @@ html[data-agy-vp="xs"] {
 }
 
 /* =========================================================================
- * 3. General Mobile & Display-Zoom Anti-Overlap Guards (Chat, Cards & Popovers)
+ * 3. Bottom Chat Composer Toolbar & General Mobile Anti-Overlap Guards
  * ========================================================================= */
 html[data-agy-vp="xs"] [data-testid="agent-input-box"],
 html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
@@ -366,14 +404,23 @@ html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
   box-sizing: border-box !important;
 }
 
-/* Keep composer bottom action bars from overflowing/overlapping on high zoom */
-html[data-agy-vp="xs"] [data-testid="agent-input-box"] .flex.items-center.justify-between {
-  flex-wrap: wrap !important;
-  row-gap: 6px !important;
-  column-gap: 6px !important;
+@media (max-width: 540px) {
+  [data-testid="agent-input-box"] .flex.items-center.justify-between {
+    flex-wrap: wrap !important;
+    row-gap: 6px !important;
+    column-gap: 4px !important;
+  }
+
+  [data-testid="model-selector-trigger"] {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  [data-testid="permissions-selector-trigger"] {
+    max-width: 140px !important;
+  }
 }
 
-/* Keep chat messages, cards, code blocks, and tables neatly contained */
 [data-testid="agent-message-bubble"],
 [data-testid="agent-response"],
 [data-testid="artifact-card"] {
@@ -389,7 +436,6 @@ html[data-agy-vp="xs"] [data-testid="agent-input-box"] .flex.items-center.justif
   overflow-x: auto !important;
 }
 
-/* Ensure dropdown menus & model selector popovers stay within viewport */
 [data-testid="model-selector-panel"],
 [role="menu"],
 [role="listbox"] {
