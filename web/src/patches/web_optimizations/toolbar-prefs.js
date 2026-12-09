@@ -57,7 +57,8 @@ function installToolbarPrefs(global, doc) {
       st.textContent = [
         'html[data-agy-hide-permissions="1"] [data-testid="permissions-selector-trigger"] { display: none !important; }',
         'html[data-agy-hide-voice="1"] [data-testid="voice-live-pill"] { display: none !important; }',
-        'html[data-agy-hide-voice="1"] span:has(> [data-testid="voice-live-pill"]) { display: none !important; }'
+        'html[data-agy-hide-voice="1"] span:has(> [data-testid="voice-live-pill"]) { display: none !important; }',
+        'html[data-agy-hide-voice="1"] div:has(> span > [data-testid="voice-live-pill"]) { display: none !important; }'
       ].join('\n');
       (doc.head || doc.documentElement).appendChild(st);
     }

@@ -144,7 +144,14 @@
     }
 
     if (window.MutationObserver) {
-      var observer = new MutationObserver(scheduleScan);
+      var observer = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          if (mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {
+            scheduleScan();
+            return;
+          }
+        }
+      });
       observer.observe(doc.documentElement, { childList: true, subtree: true });
     }
   }

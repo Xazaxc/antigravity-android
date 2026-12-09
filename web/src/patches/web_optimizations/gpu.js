@@ -10,10 +10,12 @@ function installGpu(doc) {
       // Promote ONLY the real scroll containers. Never inline <code>/<pre>:
       // per-element layers explode on Mali and saturate RenderThread.
       gpu.textContent =
-        'main, [data-testid="chat-container"], .scrollable {' +
+        'main, [data-testid="chat-container"], .scrollable, [role="tabpanel"], [role="dialog"], aside {' +
         ' transform: translateZ(0);' +
+        ' backface-visibility: hidden;' +
+        ' overscroll-behavior: contain;' +
         ' -webkit-overflow-scrolling: touch; }' +
-        '[role="listitem"], .message-row, .artifact-viewer {' +
+        '[role="listitem"], .message-row, .artifact-viewer, [role="tabpanel"] {' +
         ' contain: layout style; }' +
         '*{ -webkit-tap-highlight-color: transparent; }';
       (doc.head || doc.documentElement).appendChild(gpu);

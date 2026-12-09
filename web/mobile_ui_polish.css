@@ -439,9 +439,29 @@ html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
 
 @media (max-width: 540px) {
   [data-testid="agent-input-box"] .flex.items-center.justify-between {
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     row-gap: 6px !important;
-    column-gap: 4px !important;
+    column-gap: 6px !important;
+  }
+
+  [data-testid="agent-input-box"] .agy-composer-footer > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+
+  [data-testid="agent-input-box"] .agy-composer-footer > div:last-child,
+  [data-testid="agent-input-box"] .agy-composer-footer > div:last-child > div:last-child {
+    gap: 6px !important;
+  }
+
+  [data-testid="agent-input-box"] .agy-composer-footer [data-testid="input-cancel-button"] {
+    margin-left: 0 !important;
+  }
+
+  [data-testid="agent-input-box"] .agy-composer-footer div:empty,
+  [data-testid="agent-input-box"] .agy-composer-footer span:empty {
+    display: none !important;
   }
 
   [data-testid="model-selector-trigger"] {

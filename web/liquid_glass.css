@@ -83,14 +83,11 @@ body.theme-light {
 .agy-scroll-bottom {
   background-color: var(--lg-btn-fill) !important;
   background-image: var(--lg-btn-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
-  backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
   border: 0.5px solid var(--lg-btn-edge) !important;
   box-shadow: var(--lg-btn-rim), var(--lg-btn-shadow) !important;
   transition:
-    transform 300ms cubic-bezier(0.3, 1.56, 0.5, 1),
-    background-color 160ms ease,
-    box-shadow 180ms ease !important;
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease !important;
 }
 
 /* Scrollable Settings buttons: keep glass sheen/rim/border without expensive per-frame backdrop-filter readbacks */
@@ -181,14 +178,11 @@ body.theme-light {
   border-radius: 9999px !important;
   background-color: var(--lg-lens-active-fill) !important;
   background-image: var(--lg-btn-sheen) !important;
-  -webkit-backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
-  backdrop-filter: blur(var(--lg-btn-blur)) saturate(var(--lg-btn-saturate)) !important;
   border: 0.5px solid var(--lg-lens-active-edge) !important;
   box-shadow: var(--lg-lens-active-rim), var(--lg-lens-active-shadow) !important;
   transition:
-    transform 300ms cubic-bezier(0.3, 1.56, 0.5, 1),
-    background-color 180ms ease,
-    box-shadow 180ms ease !important;
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease !important;
 }
 
 [data-testid^="settings-nav-item-"].bg-sidebar-secondary,
