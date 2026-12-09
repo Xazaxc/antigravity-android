@@ -2640,6 +2640,7 @@ var DICT_ID = {
   "Start Plugin": "Mulai Plugin",
   "Start Voice Recording": "Mulai Perekaman Suara",
   "Start Voice mode": "Mulai mode Suara",
+  "Start ADB Pairing": "Mulai Pairing ADB",
   "Start it again.": "Mulai ulang.",
   "Start without a workspace, for general questions.": "Mulai tanpa workspace, untuk pertanyaan umum.",
   "Started": "Dimulai",
