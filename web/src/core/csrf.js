@@ -6,6 +6,13 @@
  */
 function readCsrf() {
   try {
+    if (global.Android && typeof global.Android.getCsrfToken === 'function') {
+      var live = global.Android.getCsrfToken();
+      if (live) {
+        window.__AG_CSRF__ = String(live);
+        return window.__AG_CSRF__;
+      }
+    }
     if (window.__AG_CSRF__) return String(window.__AG_CSRF__);
     var m = document.querySelector('meta[name="csrf-token"], meta[name="csrfToken"]');
     if (m && m.getAttribute('content')) return m.getAttribute('content');

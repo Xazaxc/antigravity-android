@@ -86,9 +86,7 @@ function coreBase() {
 
 function ensureCsrf(headers) {
   try {
-    if (headers && typeof headers.set === 'function'
-        && typeof headers.has === 'function'
-        && !headers.has('x-codeium-csrf-token')) {
+    if (headers && typeof headers.set === 'function') {
       headers.set('x-codeium-csrf-token', syncCsrf());
     }
   } catch (e) {}
@@ -97,9 +95,11 @@ function ensureCsrf(headers) {
 
 function appendCsrfQuery(url) {
   try {
-    if (url.indexOf('csrf_token=') === -1) {
-      url += (url.indexOf('?') === -1 ? '?' : '&')
-          + 'csrf_token=' + encodeURIComponent(syncCsrf());
+    var encoded = encodeURIComponent(syncCsrf());
+    if (/([?&])csrf_token=[^&]*/.test(url)) {
+      url = url.replace(/([?&])csrf_token=[^&]*/, '$1csrf_token=' + encoded);
+    } else {
+      url += (url.indexOf('?') === -1 ? '?' : '&') + 'csrf_token=' + encoded;
     }
   } catch (e) {}
   return url;
