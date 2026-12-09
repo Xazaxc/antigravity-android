@@ -53,6 +53,8 @@ public final class AdbPairingManager {
     private final NsdManager nsdManager;
 
     private volatile boolean discovering = false;
+    private volatile boolean pendingAutoConnect = false;
+    private volatile long lastRefreshMs = 0L;
     private volatile String pairingHost = "";
     private volatile int pairingPort = 0;
     private volatile String connectHost = "";
@@ -102,7 +104,7 @@ public final class AdbPairingManager {
     public synchronized void startPairing() {
         if (!isAdbInstalled()) {
             lastMessage = "Installing ADB tools...";
-            postNotification("Installing ADB tools...", "Downloading android-tools automatically", false);
+            postNotification("Installing ADB tools...", "Downloading android-tools automatically", false, false);
             executor.execute(new Runnable() {
                 @Override
                 public void run() {
@@ -110,7 +112,7 @@ public final class AdbPairingManager {
                         startPairing();
                     } else {
                         lastMessage = "Failed to install ADB tools (check internet connection)";
-                        postNotification("ADB install failed", lastMessage, false);
+                        postNotification("ADB install failed", lastMessage, false, false);
                     }
                 }
             });
@@ -120,15 +122,23 @@ public final class AdbPairingManager {
             postNotification(
                     pairingPort > 0 ? "Pairing service ready (" + pairingHost + ":" + pairingPort + ")" : "Searching for pairing service...",
                     lastMessage,
+                    true,
                     true
             );
             return;
         }
         discovering = true;
+        pendingAutoConnect = true;
         pairingHost = "";
         pairingPort = 0;
         lastMessage = "Open Developer Options -> Wireless Debugging -> Pair device with pairing code";
-        postNotification("Searching for pairing service...", lastMessage, true);
+        postNotification("Searching for pairing service...", lastMessage, true, false);
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                ensureAdbKeyLabel();
+            }
+        });
         startNsdDiscovery();
         openDeveloperOptions();
     }
@@ -149,6 +159,7 @@ public final class AdbPairingManager {
 
     public synchronized void stopPairing() {
         discovering = false;
+        pendingAutoConnect = false;
         stopNsdDiscovery();
         NotificationManager nm = (NotificationManager)
                 appContext.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -165,7 +176,7 @@ public final class AdbPairingManager {
         final String code = rawCode == null ? "" : rawCode.replaceAll("[^0-9]", "").trim();
         if (code.length() < 6) {
             lastMessage = "Invalid pairing code (must be 6 digits)";
-            postNotification("Invalid code — try again", lastMessage, true);
+            postNotification("Invalid code — try again", lastMessage, true, true);
             return;
         }
         executor.execute(new Runnable() {
@@ -173,46 +184,64 @@ public final class AdbPairingManager {
             public void run() {
                 if (pairingPort <= 0 || pairingHost.isEmpty()) {
                     lastMessage = "Pairing service not detected yet. Keep 'Pair device with pairing code' open.";
-                    postNotification("Pairing service not found", lastMessage, true);
+                    postNotification("Pairing service not found", lastMessage, true, true);
                     return;
                 }
                 ensureAdbKeyLabel();
                 String target = pairingHost + ":" + pairingPort;
                 lastMessage = "Pairing with " + target + "...";
-                postNotification("Pairing with " + target + "...", "Please wait", true);
+                postNotification("Pairing with " + target + "...", "Please wait", true, true);
 
                 CmdResult pairRes = runAdb("pair", target, code);
                 if (pairRes.exitCode != 0 || !pairRes.output.toLowerCase().contains("successfully paired")) {
                     lastMessage = "Pairing failed: " + pairRes.output.trim();
-                    postNotification("Pairing failed — retry", lastMessage, true);
+                    postNotification("Pairing failed — retry", lastMessage, true, true);
                     return;
                 }
 
+                pendingAutoConnect = true;
+                stopPairingDiscoveryOnly();
                 lastMessage = "Paired! Connecting...";
-                postNotification("Paired! Connecting...", "Starting ADB connection", true);
+                postNotification("Paired! Connecting...", "Waiting for Wireless Debugging service", false, true);
                 runAdb("start-server");
 
                 if (connectPort > 0 && !connectHost.isEmpty()) {
-                    String connTarget = connectHost + ":" + connectPort;
-                    CmdResult connRes = runAdb("connect", connTarget);
-                    String devices = runAdb("devices").output;
-                    connectedDevice = parseConnectedDevice(devices);
-                    if (!connectedDevice.isEmpty()) {
-                        lastMessage = "Connected to " + connectedDevice;
-                        postNotification("Wireless ADB Connected", lastMessage, false);
-                        stopNsdDiscovery();
-                        discovering = false;
+                    if (attemptConnectToKnownHost()) {
                         return;
                     }
-                    lastMessage = "Paired (" + target + "), connect output: " + connRes.output.trim();
-                } else {
-                    lastMessage = "Paired with " + target + ". Enable Wireless Debugging to connect.";
                 }
-                postNotification("Wireless ADB Paired", lastMessage, false);
-                stopNsdDiscovery();
-                discovering = false;
+                // Keep connectDiscoveryListener alive so _adb-tls-connect._tcp. auto-connects
+                // as soon as Android advertises it after closing the pairing dialog.
+                if (connectDiscoveryListener == null) {
+                    startConnectDiscoveryOnly();
+                }
+                lastMessage = "Paired with " + target + ". Waiting for Wireless Debugging connect...";
+                postNotification("Wireless ADB Paired", lastMessage, false, true);
             }
         });
+    }
+
+    private boolean attemptConnectToKnownHost() {
+        if (!isAdbInstalled() || connectPort <= 0 || connectHost.isEmpty()) return false;
+        ensureAdbKeyLabel();
+        runAdb("start-server");
+        String connTarget = connectHost + ":" + connectPort;
+        CmdResult connRes = runAdb("connect", connTarget);
+        String dev = parseConnectedDevice(runAdb("devices").output);
+        if (!dev.isEmpty()) {
+            connectedDevice = dev;
+            lastMessage = "Connected to " + dev;
+            pendingAutoConnect = false;
+            discovering = false;
+            stopNsdDiscovery();
+            postNotification("Wireless ADB Connected", lastMessage, false, false);
+            return true;
+        }
+        String out = connRes.output != null ? connRes.output.trim() : "";
+        if (!out.isEmpty()) {
+            lastMessage = "Connect pending (" + connTarget + "): " + out;
+        }
+        return false;
     }
 
     public void connectKnown() {
@@ -223,25 +252,53 @@ public final class AdbPairingManager {
                     lastMessage = "adb not installed";
                     return;
                 }
+                ensureAdbKeyLabel();
                 runAdb("start-server");
-                if (connectPort > 0 && !connectHost.isEmpty()) {
-                    runAdb("connect", connectHost + ":" + connectPort);
+                String dev = parseConnectedDevice(runAdb("devices").output);
+                if (!dev.isEmpty()) {
+                    connectedDevice = dev;
+                    lastMessage = "Connected to " + dev;
+                    pendingAutoConnect = false;
+                    return;
                 }
-                connectedDevice = parseConnectedDevice(runAdb("devices").output);
-                lastMessage = connectedDevice.isEmpty() ? "No connected ADB device" : "Connected: " + connectedDevice;
+                pendingAutoConnect = true;
+                if (connectPort > 0 && !connectHost.isEmpty()) {
+                    if (attemptConnectToKnownHost()) return;
+                }
+                if (connectDiscoveryListener == null) {
+                    startConnectDiscoveryOnly();
+                }
             }
         });
     }
 
     public void refreshConnectedAsync() {
+        long now = System.currentTimeMillis();
+        if (now - lastRefreshMs < 1500L) return;
+        lastRefreshMs = now;
         executor.execute(new Runnable() {
             @Override
             public void run() {
                 if (!isAdbInstalled()) return;
                 String dev = parseConnectedDevice(runAdb("devices").output);
-                connectedDevice = dev;
                 if (!dev.isEmpty()) {
+                    boolean wasEmpty = connectedDevice.isEmpty();
+                    connectedDevice = dev;
                     lastMessage = "Connected to " + dev;
+                    if (pendingAutoConnect || wasEmpty) {
+                        pendingAutoConnect = false;
+                        discovering = false;
+                        stopNsdDiscovery();
+                        postNotification("Wireless ADB Connected", lastMessage, false, true);
+                    }
+                } else {
+                    if (!connectedDevice.isEmpty()) {
+                        connectedDevice = "";
+                        lastMessage = "Disconnected. Enable Wireless Debugging to connect.";
+                    }
+                    if (pendingAutoConnect && connectPort > 0 && !connectHost.isEmpty()) {
+                        attemptConnectToKnownHost();
+                    }
                 }
             }
         });
@@ -315,6 +372,45 @@ public final class AdbPairingManager {
         }
     }
 
+    private void startConnectDiscoveryOnly() {
+        if (nsdManager == null) return;
+        if (connectDiscoveryListener != null) return;
+        try {
+            if (multicastLock == null) {
+                WifiManager wm = (WifiManager) appContext.getSystemService(Context.WIFI_SERVICE);
+                if (wm != null) {
+                    multicastLock = wm.createMulticastLock("agy_adb_mdns");
+                    multicastLock.setReferenceCounted(false);
+                    multicastLock.acquire();
+                }
+            }
+        } catch (Throwable ignored) {}
+        connectDiscoveryListener = new NsdManager.DiscoveryListener() {
+            @Override public void onDiscoveryStarted(String regType) {}
+            @Override public void onDiscoveryStopped(String serviceType) {}
+            @Override public void onStartDiscoveryFailed(String serviceType, int errorCode) {}
+            @Override public void onStopDiscoveryFailed(String serviceType, int errorCode) {}
+            @Override public void onServiceLost(NsdServiceInfo serviceInfo) {}
+            @Override
+            public void onServiceFound(NsdServiceInfo serviceInfo) {
+                resolveService(serviceInfo, false);
+            }
+        };
+        try {
+            nsdManager.discoverServices(SERVICE_CONNECT, NsdManager.PROTOCOL_DNS_SD, connectDiscoveryListener);
+        } catch (Throwable t) {
+            Log.w(TAG, "discoverServices connect-only error", t);
+        }
+    }
+
+    private void stopPairingDiscoveryOnly() {
+        if (nsdManager == null) return;
+        if (pairingDiscoveryListener != null) {
+            try { nsdManager.stopServiceDiscovery(pairingDiscoveryListener); } catch (Throwable ignored) {}
+            pairingDiscoveryListener = null;
+        }
+    }
+
     private void stopNsdDiscovery() {
         if (nsdManager == null) return;
         if (pairingDiscoveryListener != null) {
@@ -352,13 +448,19 @@ public final class AdbPairingManager {
                         pairingPort = port;
                         lastMessage = "Pairing service found at " + host + ":" + port;
                         if (discovering) {
-                            NotificationManager nm = (NotificationManager) appContext.getSystemService(Context.NOTIFICATION_SERVICE);
-                            if (nm != null) nm.cancel(NOTIFICATION_ID);
-                            postNotification("Pairing service found (" + port + ")", "Tap 'Enter Pairing Code' below", true);
+                            postNotification("Pairing service found (" + port + ")", "Tap 'Enter Pairing Code' below", true, true);
                         }
                     } else {
                         connectHost = host;
                         connectPort = port;
+                        if (pendingAutoConnect || (discovering && connectedDevice.isEmpty())) {
+                            executor.execute(new Runnable() {
+                                @Override
+                                public void run() {
+                                    attemptConnectToKnownHost();
+                                }
+                            });
+                        }
                     }
                 }
             });
@@ -367,7 +469,7 @@ public final class AdbPairingManager {
         }
     }
 
-    private void postNotification(String title, String body, boolean withReplyInput) {
+    private void postNotification(String title, String body, boolean withReplyInput, boolean onlyAlertOnce) {
         NotificationManager nm = (NotificationManager)
                 appContext.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
@@ -383,8 +485,8 @@ public final class AdbPairingManager {
                 .setOngoing(false)
                 .setPriority(Notification.PRIORITY_MAX)
                 .setCategory(Notification.CATEGORY_MESSAGE)
-                .setDefaults(Notification.DEFAULT_ALL)
-                .setOnlyAlertOnce(false);
+                .setDefaults(onlyAlertOnce ? 0 : Notification.DEFAULT_ALL)
+                .setOnlyAlertOnce(onlyAlertOnce);
 
         if (withReplyInput) {
             Intent submitIntent = new Intent(appContext, AdbPairingReceiver.class);
@@ -427,10 +529,15 @@ public final class AdbPairingManager {
         nm.notify(NOTIFICATION_ID, builder.build());
     }
 
-    private void ensureAdbKeyLabel() {
+    private synchronized void ensureAdbKeyLabel() {
         try {
             File dir = new File(appContext.getFilesDir(), ".android");
+            if (!dir.exists()) dir.mkdirs();
+            File priv = new File(dir, "adbkey");
             File pub = new File(dir, "adbkey.pub");
+            if (!pub.exists() || !priv.exists()) {
+                runAdb("keygen", priv.getAbsolutePath());
+            }
             if (!pub.exists()) {
                 runAdb("start-server");
             }
@@ -438,7 +545,11 @@ public final class AdbPairingManager {
                 String raw = new String(java.nio.file.Files.readAllBytes(pub.toPath()), StandardCharsets.UTF_8).trim();
                 String[] parts = raw.split("\\s+");
                 if (parts.length >= 1 && !parts[0].isEmpty()) {
-                    java.nio.file.Files.write(pub.toPath(), (parts[0] + " Antigravity\n").getBytes(StandardCharsets.UTF_8));
+                    String currentLabel = parts.length >= 2 ? parts[1] : "";
+                    if (!"Antigravity".equals(currentLabel)) {
+                        java.nio.file.Files.write(pub.toPath(), (parts[0] + " Antigravity\n").getBytes(StandardCharsets.UTF_8));
+                        runAdb("kill-server");
+                    }
                 }
             }
         } catch (Throwable ignored) {}

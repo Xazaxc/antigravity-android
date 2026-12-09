@@ -108,6 +108,14 @@
         setTimeout(refreshStatus, 300);
       });
       refreshStatus();
+      if (window.Android.connectAdbKnown) {
+        try {
+          var initSt = JSON.parse((window.Android.getAdbPairingStatusJson ? window.Android.getAdbPairingStatusJson() : "{}") || "{}");
+          if (!initSt.connectedDevice) {
+            window.Android.connectAdbKnown();
+          }
+        } catch (_) {}
+      }
       if (!window.__agAdbPollTimer) {
         window.__agAdbPollTimer = setInterval(function () {
           var sec = doc.getElementById("agy-settings-adb-section");
