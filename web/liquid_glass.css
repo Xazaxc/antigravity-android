@@ -96,8 +96,8 @@ body.theme-light {
 /* Scrollable Settings buttons: keep glass sheen/rim/border without expensive per-frame backdrop-filter readbacks */
 [data-agy-settings-surface="1"] .agy-select-trigger,
 [role="dialog"][aria-label="Settings"] .agy-select-trigger,
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary):not(.voice-picker-dot):not([data-testid="voice-picker-use"]):not([data-testid="voice-picker-settings-link"]),
-[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary):not(.voice-picker-dot):not([data-testid="voice-picker-use"]):not([data-testid="voice-picker-settings-link"]) {
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary):not(.voice-picker-dot):not([data-testid="voice-picker-use"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button),
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary):not(.voice-picker-dot):not([data-testid="voice-picker-use"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button) {
   background-color: var(--lg-btn-fill) !important;
   background-image: var(--lg-btn-sheen) !important;
   border: 0.5px solid var(--lg-btn-edge) !important;

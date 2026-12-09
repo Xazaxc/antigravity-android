@@ -353,8 +353,8 @@ html[data-agy-vp="xs"] {
   line-height: 1.3 !important;
 }
 
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]),
-[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]) {
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button),
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button) {
   max-width: 100% !important;
   min-width: 0 !important;
   height: auto !important;
@@ -513,42 +513,35 @@ html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
 }
 
 /* =========================================================================
- * 8. Whole-App Rounded Polish, Plugin Detail, Three-Dots Circle & Popovers
+ * 8. Clean Icon-Only Rounding, Three-Dots Circle, & Markdown Protection
  * ========================================================================= */
-/* Rounded customization/plugin logos & icons (no sharp square edges) */
-[data-agy-settings-surface="1"] img,
-[role="dialog"] img {
+/* Round ONLY square app/plugin/customization icons (never README badges or prose images) */
+img.w-12.h-12,
+img.w-10.h-10 {
   border-radius: 14px !important;
 }
 
-[data-agy-settings-surface="1"] img.w-4,
-[data-agy-settings-surface="1"] img.w-5,
-[data-agy-settings-surface="1"] img.w-6,
-[role="dialog"] img.w-4,
-[role="dialog"] img.w-5,
-[role="dialog"] img.w-6 {
-  border-radius: 7px !important;
+img.w-9.h-9,
+img.w-8.h-8 {
+  border-radius: 11px !important;
 }
 
-/* Upgrade boxy .rounded / .rounded-md / .rounded-lg containers across Settings & Modals */
-[data-agy-settings-surface="1"] .rounded-md,
-[role="dialog"] .rounded-md {
-  border-radius: 12px !important;
+img.w-6.h-6,
+img.w-5.h-5,
+img.w-4.h-4 {
+  border-radius: 6px !important;
 }
 
-[data-agy-settings-surface="1"] .rounded-lg,
-[role="dialog"] .rounded-lg {
-  border-radius: 14px !important;
-}
-
-[data-agy-settings-surface="1"] .rounded-xl,
-[role="dialog"] .rounded-xl {
-  border-radius: 16px !important;
+/* Keep markdown/README images & inline buttons un-distorted */
+.prose img,
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
 }
 
 /* Pill-shaped action & back buttons inside Settings/Customizations (prevents edge clipping like "← Kustomisasi") */
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]),
-[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]) {
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button),
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button) {
   border-radius: 9999px !important;
   padding-left: 14px !important;
   padding-right: 14px !important;
@@ -556,7 +549,7 @@ html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
   overflow: visible !important;
 }
 
-/* Perfect 36x36 circle for three-dots (⋮) and icon-only overflow buttons */
+/* Perfect 36x36 circle for three-dots (⋮) and icon-only overflow buttons with crisp 20px icon */
 button[aria-label^="More actions for "],
 button[aria-label^="Tindakan lainnya untuk "],
 button[title="Options"],
@@ -574,6 +567,23 @@ button[data-testid="markdown-table-menu"] {
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0 !important;
+}
+
+button[aria-label^="More actions for "] > span,
+button[aria-label^="Tindakan lainnya untuk "] > span,
+button[aria-label^="More actions for "] > svg,
+button[aria-label^="Tindakan lainnya untuk "] > svg,
+button[title="Options"] > span,
+button[title="Options"] > svg,
+button[data-testid="media-overflow-menu"] > span,
+button[data-testid="media-overflow-menu"] > svg {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 /* Status badges, dropdown menus, popovers, inputs, and non-fullscreen modals */
