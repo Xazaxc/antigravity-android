@@ -96,8 +96,8 @@ body.theme-light {
 /* Scrollable Settings buttons: keep glass sheen/rim/border without expensive per-frame backdrop-filter readbacks */
 [data-agy-settings-surface="1"] .agy-select-trigger,
 [role="dialog"][aria-label="Settings"] .agy-select-trigger,
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary),
-[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary) {
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary):not(.voice-picker-dot):not([data-testid="voice-picker-use"]):not([data-testid="voice-picker-settings-link"]),
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary):not(.voice-picker-dot):not([data-testid="voice-picker-use"]):not([data-testid="voice-picker-settings-link"]) {
   background-color: var(--lg-btn-fill) !important;
   background-image: var(--lg-btn-sheen) !important;
   border: 0.5px solid var(--lg-btn-edge) !important;
@@ -280,4 +280,69 @@ body.theme-light {
     transform: none !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* =========================================================================
+ * 7. Voice Picker Modal & Chat Voice Button Light/Dark Contrast Fixes
+ * ========================================================================= */
+[data-testid="voice-picker"] .voice-picker-dot {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  padding: 0 3px !important;
+}
+
+[data-testid="voice-picker"] [data-testid="voice-picker-use"] {
+  background-color: #007acc !important;
+  background-image: var(--lg-btn-sheen) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: var(--lg-btn-rim), var(--lg-btn-shadow) !important;
+}
+
+[data-testid="voice-picker"] [data-testid="voice-picker-prev"],
+[data-testid="voice-picker"] [data-testid="voice-picker-next"] {
+  color: var(--foreground) !important;
+  border-radius: 9999px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+}
+
+[data-testid="voice-picker"] [data-testid="voice-picker-close"] {
+  color: var(--foreground) !important;
+  border-radius: 9999px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+}
+
+[data-testid="voice-picker"] [data-testid="voice-picker-settings-link"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="voice-live-pill"]:not(.bg-red-600) {
+  background-color: transparent !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="voice-live-pill"]:not(.bg-red-600) button {
+  color: var(--foreground) !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="voice-live-pill"].bg-red-600 button {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
 }
