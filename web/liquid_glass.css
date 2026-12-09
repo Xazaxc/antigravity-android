@@ -238,12 +238,24 @@ body.theme-light {
 }
 
 /* =========================================================================
- * 5. Directional Drag / Pull Stretch & Jelly Spring Physics
+ * 5. Directional Drag / Pull Stretch & Realistic Spring Physics
  * ========================================================================= */
 [data-lg-pressed="1"] {
   transform: translate3d(var(--lg-tx, 0px), var(--lg-ty, 0px), 0)
-    scale(var(--lg-sx, 1.05), var(--lg-sy, 0.95)) !important;
+    scale(var(--lg-sx, 0.93), var(--lg-sy, 0.93)) !important;
   transition-duration: 55ms !important;
+}
+
+.agy-scroll-bottom[data-lg-pressed="1"] {
+  transform: translate3d(-50%, 1px, 0) scale(0.91) !important;
+  transition-duration: 55ms !important;
+}
+
+.agy-scroll-bottom[data-lg-settling="1"] {
+  transform: translate3d(-50%, 0px, 0) scale(1) !important;
+  transition:
+    transform 320ms cubic-bezier(0.34, 1.38, 0.64, 1),
+    opacity 240ms ease !important;
 }
 
 [data-lg-dragging="1"] {
@@ -267,7 +279,7 @@ body.theme-light {
 
 [data-lg-settling="1"] {
   transform: translate3d(0px, 0px, 0) scale(1, 1) !important;
-  transition: transform 420ms cubic-bezier(0.28, 1.56, 0.48, 1) !important;
+  transition: transform 340ms cubic-bezier(0.34, 1.38, 0.64, 1) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {

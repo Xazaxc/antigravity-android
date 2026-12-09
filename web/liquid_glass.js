@@ -85,6 +85,7 @@
 
   function updateDragPull(el, evt) {
     try {
+      if (el.classList && el.classList.contains('agy-scroll-bottom')) return;
       var dx = evt.clientX - startX;
       var dy = evt.clientY - startY;
       var tx = clamp(dx * 0.22, -6, 6);
@@ -133,7 +134,7 @@
         el.__lgSettleTimer = 0;
         el.removeAttribute('data-lg-settling');
       } catch (_) {}
-    }, 420);
+    }, 350);
   }
 
   function installTouchPhysics() {

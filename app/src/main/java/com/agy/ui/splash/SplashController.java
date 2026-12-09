@@ -125,6 +125,8 @@ public final class SplashController {
         dismissed = false;
         view.animate().cancel();
         view.setAlpha(1f);
+        view.setScaleX(1f);
+        view.setScaleY(1f);
         if (view.getVisibility() != View.VISIBLE) {
             view.setVisibility(View.VISIBLE);
         }
@@ -141,11 +143,16 @@ public final class SplashController {
         dismissed = true;
         view.animate()
                 .alpha(0f)
-                .setDuration(280)
+                .scaleX(1.025f)
+                .scaleY(1.025f)
+                .setDuration(260)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f))
                 .withEndAction(new Runnable() {
                     @Override
                     public void run() {
                         view.setVisibility(View.GONE);
+                        view.setScaleX(1f);
+                        view.setScaleY(1f);
                     }
                 })
                 .start();

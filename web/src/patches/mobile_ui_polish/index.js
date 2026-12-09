@@ -143,32 +143,70 @@
   }
 
   function installScrollToBottomFix() {
-    var timers = [];
+    var rafId = 0;
     var activeViewport = null;
 
-    function clearTimers() {
-      for (var i = 0; i < timers.length; i++) {
-        clearTimeout(timers[i]);
+    function cancelAnim() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
       }
-      timers.length = 0;
       activeViewport = null;
     }
 
-    function snapToBottom(vp) {
-      if (!vp) return;
-      try {
-        var dist = vp.scrollHeight - vp.clientHeight - vp.scrollTop;
-        if (dist > 4) {
-          vp.scrollTo({ top: vp.scrollHeight, behavior: 'instant' });
+    function animateToBottom(vp, startTop) {
+      cancelAnim();
+      activeViewport = vp;
+      var startTime = 0;
+      var duration = 250;
+      var maxDuration = 580;
+
+      function step(now) {
+        if (activeViewport !== vp) return;
+        if (!startTime) {
+          startTime = now;
+          try {
+            var curTarget = Math.max(0, vp.scrollHeight - vp.clientHeight);
+            if (curTarget - startTop > 20) {
+              vp.scrollTop = startTop;
+            }
+          } catch (_) {}
         }
-      } catch (_) {}
+        var elapsed = now - startTime;
+        var target = Math.max(0, vp.scrollHeight - vp.clientHeight);
+        var dist = target - vp.scrollTop;
+
+        if (elapsed >= duration && dist <= 2) {
+          vp.scrollTop = target;
+          cancelAnim();
+          return;
+        }
+        if (elapsed >= maxDuration) {
+          vp.scrollTop = target;
+          cancelAnim();
+          return;
+        }
+
+        var t = Math.min(1, elapsed / duration);
+        var ease = 1 - Math.pow(1 - t, 3);
+        var nextTop = t < 1 ? startTop + (target - startTop) * ease : vp.scrollTop + dist * 0.42;
+        try {
+          vp.scrollTop = nextTop;
+        } catch (_) {
+          cancelAnim();
+          return;
+        }
+        rafId = requestAnimationFrame(step);
+      }
+
+      rafId = requestAnimationFrame(step);
     }
 
     doc.addEventListener(
       'touchstart',
       function (evt) {
         if (activeViewport && evt.target && activeViewport.contains(evt.target)) {
-          clearTimers();
+          cancelAnim();
         }
       },
       { passive: true, capture: true }
@@ -178,7 +216,7 @@
       'wheel',
       function (evt) {
         if (activeViewport && evt.target && activeViewport.contains(evt.target)) {
-          clearTimers();
+          cancelAnim();
         }
       },
       { passive: true, capture: true }
@@ -189,35 +227,21 @@
       function (evt) {
         var target = evt.target;
         if (!target || !target.closest) return;
-        var host = target.closest('[data-autoscroll-overlay-host="true"]');
-        if (!host) return;
-        var btn = target.closest('button');
-        if (!btn || btn.parentElement !== host) return;
-        var vp = host.querySelector('[data-testid="autoscroll-viewport"]');
+        var btn = target.closest('.agy-scroll-bottom');
+        if (!btn) {
+          var host = target.closest('[data-autoscroll-overlay-host="true"]');
+          if (!host) return;
+          var maybeBtn = target.closest('button');
+          if (!maybeBtn || maybeBtn.parentElement !== host) return;
+          btn = maybeBtn;
+        }
+        var hostEl = btn.closest('[data-autoscroll-overlay-host="true"]');
+        if (!hostEl) return;
+        var vp = hostEl.querySelector('[data-testid="autoscroll-viewport"]');
         if (!vp) return;
-
-        clearTimers();
-        activeViewport = vp;
-        if (typeof window.requestAnimationFrame === 'function') {
-          window.requestAnimationFrame(function () {
-            snapToBottom(vp);
-          });
-        }
-        var delays = [60, 180, 380];
-        for (var i = 0; i < delays.length; i++) {
-          timers.push(
-            setTimeout(function () {
-              snapToBottom(vp);
-            }, delays[i])
-          );
-        }
-        timers.push(
-          setTimeout(function () {
-            clearTimers();
-          }, 420)
-        );
+        animateToBottom(vp, vp.scrollTop);
       },
-      false
+      true
     );
   }
 
