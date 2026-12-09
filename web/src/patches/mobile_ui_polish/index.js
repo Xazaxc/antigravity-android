@@ -142,9 +142,89 @@
     }, 220);
   }
 
+  function installScrollToBottomFix() {
+    var timers = [];
+    var activeViewport = null;
+
+    function clearTimers() {
+      for (var i = 0; i < timers.length; i++) {
+        clearTimeout(timers[i]);
+      }
+      timers.length = 0;
+      activeViewport = null;
+    }
+
+    function snapToBottom(vp) {
+      if (!vp) return;
+      try {
+        var dist = vp.scrollHeight - vp.clientHeight - vp.scrollTop;
+        if (dist > 4) {
+          vp.scrollTo({ top: vp.scrollHeight, behavior: 'instant' });
+        }
+      } catch (_) {}
+    }
+
+    doc.addEventListener(
+      'touchstart',
+      function (evt) {
+        if (activeViewport && evt.target && activeViewport.contains(evt.target)) {
+          clearTimers();
+        }
+      },
+      { passive: true, capture: true }
+    );
+
+    doc.addEventListener(
+      'wheel',
+      function (evt) {
+        if (activeViewport && evt.target && activeViewport.contains(evt.target)) {
+          clearTimers();
+        }
+      },
+      { passive: true, capture: true }
+    );
+
+    doc.addEventListener(
+      'click',
+      function (evt) {
+        var target = evt.target;
+        if (!target || !target.closest) return;
+        var host = target.closest('[data-autoscroll-overlay-host="true"]');
+        if (!host) return;
+        var btn = target.closest('button');
+        if (!btn || btn.parentElement !== host) return;
+        var vp = host.querySelector('[data-testid="autoscroll-viewport"]');
+        if (!vp) return;
+
+        clearTimers();
+        activeViewport = vp;
+        if (typeof window.requestAnimationFrame === 'function') {
+          window.requestAnimationFrame(function () {
+            snapToBottom(vp);
+          });
+        }
+        var delays = [60, 180, 380];
+        for (var i = 0; i < delays.length; i++) {
+          timers.push(
+            setTimeout(function () {
+              snapToBottom(vp);
+            }, delays[i])
+          );
+        }
+        timers.push(
+          setTimeout(function () {
+            clearTimers();
+          }, 420)
+        );
+      },
+      false
+    );
+  }
+
   function install() {
     updateViewportAttr();
     tagSettingsSurfaces();
+    installScrollToBottomFix();
 
     window.addEventListener('resize', updateViewportAttr, { passive: true });
     if (window.visualViewport) {

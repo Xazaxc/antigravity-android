@@ -94,7 +94,9 @@ body.theme-light {
 [data-agy-settings-surface="1"] .agy-select-trigger,
 [role="dialog"][aria-label="Settings"] .agy-select-trigger,
 [data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary):not(.voice-picker-dot):not([data-testid="voice-picker-use"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button),
-[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary):not(.voice-picker-dot):not([data-testid="voice-picker-use"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button) {
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not([aria-label$="color picker"]):not([data-testid="theme-code-preview-toggle"]):not([data-slot="toggle-group"] button):not([data-testid="plugins-tabs"] button):not(.bg-primary):not(.voice-picker-dot):not([data-testid="voice-picker-use"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button),
+[data-agy-settings-surface="1"] a.agy-button:not(.agy-button-custom):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.bg-primary):not(.prose a):not(.markdown-body a),
+[role="dialog"][aria-label="Settings"] a.agy-button:not(.agy-button-custom):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.bg-primary):not(.prose a):not(.markdown-body a) {
   background-color: var(--lg-btn-fill) !important;
   background-image: var(--lg-btn-sheen) !important;
   border: 0.5px solid var(--lg-btn-edge) !important;
@@ -139,7 +141,9 @@ body.theme-light {
 /* Primary/accent & recording-red buttons keep their color + gain subtle glass sheen & spring */
 [data-testid="agent-input-box"] button.bg-primary,
 [data-agy-settings-surface="1"] button.bg-primary,
-[role="dialog"][aria-label="Settings"] button.bg-primary {
+[role="dialog"][aria-label="Settings"] button.bg-primary,
+[data-agy-settings-surface="1"] a.agy-button.bg-primary,
+[role="dialog"][aria-label="Settings"] a.agy-button.bg-primary {
   background-image: var(--lg-btn-sheen) !important;
   box-shadow: var(--lg-btn-rim), var(--lg-btn-shadow) !important;
   transition:
