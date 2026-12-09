@@ -459,11 +459,6 @@ html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
     margin-left: 0 !important;
   }
 
-  [data-testid="agent-input-box"] .agy-composer-footer div:empty,
-  [data-testid="agent-input-box"] .agy-composer-footer span:empty {
-    display: none !important;
-  }
-
   [data-testid="model-selector-trigger"] {
     max-width: 100% !important;
     min-width: 0 !important;
