@@ -66,6 +66,7 @@
     if (!node || !node.closest) return null;
     var el = node.closest(INTERACTIVE_SELECTOR);
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return null;
+    if (el.classList && el.classList.contains('agy-spotlight-tile')) return null;
     if (el.getAttribute('aria-label') && /color picker$/i.test(el.getAttribute('aria-label'))) {
       return null;
     }
