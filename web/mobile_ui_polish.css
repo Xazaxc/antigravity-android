@@ -353,8 +353,8 @@ html[data-agy-vp="xs"] {
   line-height: 1.3 !important;
 }
 
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button),
-[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button),
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.agy-button-xs):not([aria-label="Reset all shortcuts to defaults"]):not([aria-label="Reset to preset"]),
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.agy-button-xs):not([aria-label="Reset all shortcuts to defaults"]):not([aria-label="Reset to preset"]),
 [data-agy-settings-surface="1"] a.agy-button:not(.agy-button-custom):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.prose a):not(.markdown-body a),
 [role="dialog"][aria-label="Settings"] a.agy-button:not(.agy-button-custom):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.prose a):not(.markdown-body a) {
   max-width: 100% !important;
@@ -369,6 +369,16 @@ html[data-agy-vp="xs"] {
   word-break: normal !important;
   overflow-wrap: break-word !important;
   text-align: center !important;
+}
+
+[data-agy-settings-surface="1"] button.agy-button-xs,
+[role="dialog"][aria-label="Settings"] button.agy-button-xs {
+  height: auto !important;
+  min-height: 28px !important;
+  padding: 4px 10px !important;
+  border-radius: 10px !important;
+  font-size: var(--agy-subtext-size) !important;
+  line-height: 1.25 !important;
 }
 
 [data-agy-settings-surface="1"] div.flex.gap-2.bg-transparent:has(> a.agy-button),
@@ -564,8 +574,8 @@ img.w-4.h-4 {
 }
 
 /* Pill-shaped action & back buttons inside Settings/Customizations (prevents edge clipping like "← Kustomisasi") */
-[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button),
-[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button),
+[data-agy-settings-surface="1"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.agy-button-xs):not([aria-label="Reset all shortcuts to defaults"]):not([aria-label="Reset to preset"]),
+[role="dialog"][aria-label="Settings"] button:not([role="switch"]):not([data-testid^="settings-nav-item-"]):not(.agy-select-trigger):not([aria-label$="color picker"]):not(.voice-picker-dot):not([data-testid="voice-picker-prev"]):not([data-testid="voice-picker-next"]):not([data-testid="voice-picker-close"]):not([data-testid="voice-picker-settings-link"]):not(.prose button):not(.markdown-body button):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.agy-button-xs):not([aria-label="Reset all shortcuts to defaults"]):not([aria-label="Reset to preset"]),
 [data-agy-settings-surface="1"] a.agy-button:not(.agy-button-custom):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.prose a):not(.markdown-body a),
 [role="dialog"][aria-label="Settings"] a.agy-button:not(.agy-button-custom):not(.agy-button-icon):not(.agy-button-icon-sm):not(.agy-button-icon-lg):not(.agy-button-icon-touch):not(.prose a):not(.markdown-body a) {
   border-radius: 9999px !important;
@@ -575,9 +585,20 @@ img.w-4.h-4 {
   overflow: visible !important;
 }
 
-/* Perfect 36x36 circle for three-dots (⋮) and icon-only overflow buttons with crisp 20px icon */
+/* Perfect 36x36 circle for ALL icon-only buttons (three-dots ⋮, refresh ↻, add/delete/reset) with crisp visible icon */
+[data-agy-settings-surface="1"] button.agy-button-icon,
+[data-agy-settings-surface="1"] button.agy-button-icon-sm,
+[data-agy-settings-surface="1"] button.agy-button-icon-lg,
+[data-agy-settings-surface="1"] button.agy-button-icon-touch,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon-sm,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon-lg,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon-touch,
+button[aria-label="Reset all shortcuts to defaults"],
 button[aria-label^="More actions for "],
 button[aria-label^="Tindakan lainnya untuk "],
+button[aria-label^="More for "],
+button[aria-label="Actions"],
 button[title="Options"],
 button[data-testid="media-overflow-menu"],
 button[data-testid="markdown-table-menu"] {
@@ -593,12 +614,36 @@ button[data-testid="markdown-table-menu"] {
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0 !important;
+  opacity: 1 !important;
+  color: var(--foreground) !important;
 }
 
+[data-agy-settings-surface="1"] button.agy-button-icon > span,
+[data-agy-settings-surface="1"] button.agy-button-icon > svg,
+[data-agy-settings-surface="1"] button.agy-button-icon-sm > span,
+[data-agy-settings-surface="1"] button.agy-button-icon-sm > svg,
+[data-agy-settings-surface="1"] button.agy-button-icon-lg > span,
+[data-agy-settings-surface="1"] button.agy-button-icon-lg > svg,
+[data-agy-settings-surface="1"] button.agy-button-icon-touch > span,
+[data-agy-settings-surface="1"] button.agy-button-icon-touch > svg,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon > span,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon > svg,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon-sm > span,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon-sm > svg,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon-lg > span,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon-lg > svg,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon-touch > span,
+[role="dialog"][aria-label="Settings"] button.agy-button-icon-touch > svg,
+button[aria-label="Reset all shortcuts to defaults"] > span,
+button[aria-label="Reset all shortcuts to defaults"] > svg,
 button[aria-label^="More actions for "] > span,
 button[aria-label^="Tindakan lainnya untuk "] > span,
 button[aria-label^="More actions for "] > svg,
 button[aria-label^="Tindakan lainnya untuk "] > svg,
+button[aria-label^="More for "] > span,
+button[aria-label^="More for "] > svg,
+button[aria-label="Actions"] > span,
+button[aria-label="Actions"] > svg,
 button[title="Options"] > span,
 button[title="Options"] > svg,
 button[data-testid="media-overflow-menu"] > span,
@@ -612,6 +657,8 @@ button[data-testid="markdown-table-menu"] > svg {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  opacity: 1 !important;
+  color: inherit !important;
 }
 
 /* Status badges, dropdown menus, popovers, inputs, and non-fullscreen modals */

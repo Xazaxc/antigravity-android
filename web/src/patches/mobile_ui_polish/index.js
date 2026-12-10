@@ -139,7 +139,34 @@
       }
       tagSettingsSurfaces();
       mountAdbPairingCard();
+      injectAndroidShortcutsBanner();
     }, 220);
+  }
+
+  function injectAndroidShortcutsBanner() {
+    try {
+      var headings = doc.querySelectorAll('[data-agy-settings-surface="1"] h1, [data-agy-settings-surface="1"] h2, [role="dialog"][aria-label="Settings"] h1, [role="dialog"][aria-label="Settings"] h2');
+      for (var i = 0; i < headings.length; i++) {
+        var h = headings[i];
+        var txt = (h.textContent || '').trim();
+        if (txt !== 'Shortcuts' && txt !== 'Pintasan') continue;
+        var container = h.closest('[data-agy-settings-surface="1"], [role="dialog"][aria-label="Settings"]');
+        if (!container || container.querySelector('[data-agy-android-shortcuts-note="1"]')) continue;
+        var searchInput = container.querySelector('input[type="text"], input[type="search"]');
+        var anchor = searchInput && searchInput.parentElement ? searchInput.parentElement.parentElement : null;
+        if (!anchor || !anchor.parentElement) continue;
+        var isId = (txt === 'Pintasan') || ((doc.documentElement.getAttribute('lang') || '').indexOf('id') === 0);
+        var banner = doc.createElement('div');
+        banner.setAttribute('data-agy-android-shortcuts-note', '1');
+        banner.style.cssText =
+          'border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.45;' +
+          'background:rgba(59,130,246,0.10);border:1px solid rgba(59,130,246,0.28);color:var(--foreground);';
+        banner.textContent = isId
+          ? 'Mode Android: Gunakan sentuhan langsung pada bilah atas, menu titik tiga, & tombol suara. Pintasan Ctrl/Alt di bawah berlaku saat memakai keyboard fisik/Bluetooth.'
+          : 'Android Mode: Use touch controls on the top bar, overflow menus, & voice pill. Ctrl/Alt shortcuts below apply when using a physical/Bluetooth keyboard.';
+        anchor.parentElement.insertBefore(banner, anchor);
+      }
+    } catch (_) {}
   }
 
   function installScrollToBottomFix() {
@@ -248,6 +275,7 @@
   function install() {
     updateViewportAttr();
     tagSettingsSurfaces();
+    injectAndroidShortcutsBanner();
     installScrollToBottomFix();
 
     window.addEventListener('resize', updateViewportAttr, { passive: true });
