@@ -381,6 +381,36 @@ html[data-agy-vp="xs"] {
   line-height: 1.25 !important;
 }
 
+[data-testid="inline-keybinding-recorder"] {
+  height: auto !important;
+  min-height: 36px !important;
+  padding: 4px 6px 4px 10px !important;
+  border-radius: 12px !important;
+  gap: 6px !important;
+}
+
+[data-testid="inline-keybinding-recorder"] > div.absolute {
+  border-radius: 12px !important;
+}
+
+[data-testid="inline-keybinding-recorder"] button {
+  width: 26px !important;
+  min-width: 26px !important;
+  max-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  max-height: 26px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+}
+
+[data-testid="inline-keybinding-recorder"] button > span,
+[data-testid="inline-keybinding-recorder"] button > svg {
+  width: 15px !important;
+  height: 15px !important;
+  font-size: 15px !important;
+}
+
 [data-agy-settings-surface="1"] div.flex.gap-2.bg-transparent:has(> a.agy-button),
 [role="dialog"][aria-label="Settings"] div.flex.gap-2.bg-transparent:has(> a.agy-button) {
   flex-wrap: wrap !important;
