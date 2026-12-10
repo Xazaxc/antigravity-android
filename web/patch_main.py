@@ -196,7 +196,7 @@ def patch_main(file_path):
     content = must_replace(
         content,
         "pushUpdate:G=>{switch(G){case 2:G=2;break;case 3:G=1;break;case 1:G=3;break;default:G=1}Vne(a,G)}",
-        'pushUpdate:G=>{var _orig=G;switch(G){case 2:G=2;break;case 3:G=1;break;case 1:G=3;break;default:G=1}Vne(a,G);B(_orig);try{var _um=_orig===2?"light":(_orig===3?"dark":"system");window.Android&&window.Android.setThemeByUser&&window.Android.setThemeByUser(_um)}catch(_e){}}',
+        'pushUpdate:G=>{var _orig=G;switch(G){case 2:G=2;break;case 3:G=1;break;case 1:G=3;break;default:G=1}Vne(a,G);try{var _um=_orig===2?"light":(_orig===3?"dark":"system");window.Android&&window.Android.setThemeByUser&&window.Android.setThemeByUser(_um)}catch(_e){}B(_orig)}',
         "theme_pushUpdate",
     )
 
