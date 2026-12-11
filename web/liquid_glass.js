@@ -48,8 +48,8 @@
    * Tactile Touch Shimmer (--lg-x / --lg-y) & Directional Jelly Pull Physics
    * ========================================================================= */
   var INTERACTIVE_SELECTOR =
-    'button, [role="button"], [role="menuitem"], [role="option"], [role="switch"], ' +
-    '.agy-select-trigger, [data-testid^="settings-nav-item-"]';
+    'button, a.agy-button, [role="button"], [role="menuitem"], [role="option"], [role="switch"], ' +
+    '[role="tab"], .agy-select-trigger, [data-testid^="settings-nav-item-"]';
 
   var activeEl = null;
   var activeRect = null;
@@ -84,15 +84,27 @@
     } catch (_) {}
   }
 
+  function tanhApprox(x) {
+    if (x > 6) return 1;
+    if (x < -6) return -1;
+    var e2 = Math.exp(2 * x);
+    return (e2 - 1) / (e2 + 1);
+  }
+
   function updateDragPull(el, evt) {
     try {
-      if (el.classList && el.classList.contains('agy-scroll-bottom')) return;
       var dx = evt.clientX - startX;
       var dy = evt.clientY - startY;
-      var tx = clamp(dx * 0.22, -6, 6);
-      var ty = clamp(dy * 0.22, -5, 5);
-      var sx = 1.04 + clamp(Math.abs(tx) * 0.016 - Math.abs(ty) * 0.008, -0.02, 0.09);
-      var sy = 0.96 + clamp(Math.abs(ty) * 0.016 - Math.abs(tx) * 0.008, -0.02, 0.09);
+      var tx = 14 * tanhApprox(dx / 42);
+      var ty = 11 * tanhApprox(dy / 38);
+      var ax = Math.abs(tx) / 14;
+      var ay = Math.abs(ty) / 11;
+      var sx = 1.0 + ax * 0.12 - ay * 0.06;
+      var sy = 1.0 + ay * 0.11 - ax * 0.06;
+      if (Math.abs(dx) <= 2 && Math.abs(dy) <= 2) {
+        sx = 0.94;
+        sy = 0.94;
+      }
       el.style.setProperty('--lg-tx', tx.toFixed(2) + 'px');
       el.style.setProperty('--lg-ty', ty.toFixed(2) + 'px');
       el.style.setProperty('--lg-sx', sx.toFixed(3));
@@ -135,7 +147,7 @@
         el.__lgSettleTimer = 0;
         el.removeAttribute('data-lg-settling');
       } catch (_) {}
-    }, 350);
+    }, 390);
   }
 
   function installTouchPhysics() {
@@ -171,7 +183,7 @@
         if (!activeEl) return;
         var dy = (evt.clientY || 0) - startY;
         var dx = (evt.clientX || 0) - startX;
-        if (Math.abs(dy) > 18 || Math.abs(dx) > 36) {
+        if (Math.abs(dy) > 56 || Math.abs(dx) > 72) {
           releaseActive();
           return;
         }
