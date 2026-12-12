@@ -22,3 +22,27 @@ try {
     };
   }
 } catch (e) { warn('process polyfill', e); }
+
+// Bridge Web Notification API to native Android NotificationBridge
+try {
+  if (typeof window.Notification === 'undefined' || window.Notification.permission !== 'granted') {
+    var AgyNotification = function (title, options) {
+      var opts = options || {};
+      this.title = String(title || '');
+      this.body = String(opts.body || '');
+      this.tag = String(opts.tag || '');
+      this.close = function () {};
+      try {
+        if (window.Android && typeof window.Android.postNotification === 'function') {
+          window.Android.postNotification(this.title, this.body, this.tag);
+        }
+      } catch (_e) {}
+    };
+    AgyNotification.permission = 'granted';
+    AgyNotification.requestPermission = function (cb) {
+      if (typeof cb === 'function') try { cb('granted'); } catch (_e) {}
+      return Promise.resolve('granted');
+    };
+    window.Notification = AgyNotification;
+  }
+} catch (e) { warn('notification polyfill', e); }

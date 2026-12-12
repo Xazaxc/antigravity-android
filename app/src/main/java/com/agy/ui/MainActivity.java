@@ -411,8 +411,9 @@ public class MainActivity extends Activity
         handler.removeCallbacks(pollServer);
         com.agy.theme.LauncherIconSwitcher.onAppBackgrounded(this);
         if (webViewHost != null) {
-            boolean keepTimers = CoreRuntimeState.isAgentRecentlyActive(System.currentTimeMillis());
-            AppLifecycle.pauseBackground(webViewHost.getWebView(), keepTimers);
+            // Keep WebView JS/SSE alive in background so agent completion
+            // notifications fire immediately without waiting for onResume().
+            AppLifecycle.pauseTimers(webViewHost.getWebView());
         }
     }
 

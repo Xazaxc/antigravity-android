@@ -151,8 +151,8 @@ public final class OpenUrlWatcher {
                 long nextMs = CoreRuntimeState.uiInForeground
                         ? 2_500L
                         : (CoreRuntimeState.isAgentRecentlyActive(System.currentTimeMillis())
-                                ? 15_000L
-                                : 60_000L);
+                                ? 3_000L
+                                : 15_000L);
                 scheduleNextFallbackPoll(nextMs);
             }
         }, delayMs, TimeUnit.MILLISECONDS);
