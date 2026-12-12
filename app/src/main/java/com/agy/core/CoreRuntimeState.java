@@ -21,9 +21,16 @@ public final class CoreRuntimeState {
     public static volatile int readyGeneration = 0;
 
     /** Service & activity lifecycle state for smart WakeLock and idle shutdown. */
+    public static final long AGENT_ACTIVITY_LEASE_MS = 90_000L;
+
     public static volatile boolean serviceRunning = false;
     public static volatile boolean intentionalStop = false;
     public static volatile boolean uiInForeground = false;
     public static volatile boolean wakeLockHeld = false;
     public static volatile long lastAgentActivityMs = 0L;
+
+    public static boolean isAgentRecentlyActive(long now) {
+        long last = lastAgentActivityMs;
+        return last > 0L && (now - last) < AGENT_ACTIVITY_LEASE_MS;
+    }
 }

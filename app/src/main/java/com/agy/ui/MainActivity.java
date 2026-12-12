@@ -411,7 +411,8 @@ public class MainActivity extends Activity
         handler.removeCallbacks(pollServer);
         com.agy.theme.LauncherIconSwitcher.onAppBackgrounded(this);
         if (webViewHost != null) {
-            AppLifecycle.pauseTimers(webViewHost.getWebView());
+            boolean keepTimers = CoreRuntimeState.isAgentRecentlyActive(System.currentTimeMillis());
+            AppLifecycle.pauseBackground(webViewHost.getWebView(), keepTimers);
         }
     }
 

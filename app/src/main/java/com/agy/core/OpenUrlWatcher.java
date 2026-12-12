@@ -57,6 +57,7 @@ public final class OpenUrlWatcher {
     private volatile long lastDispatchedTime = 0;
     private FileObserver queueObserver;
     private ScheduledExecutorService queuePoller;
+    private volatile boolean running = false;
 
     private static String redactUrl(String url) {
         if (url == null || url.isEmpty()) return "";
@@ -121,19 +122,40 @@ public final class OpenUrlWatcher {
         } catch (Throwable t) {
             Log.w(TAG, "FileObserver setup notice: " + t.getMessage());
         }
+        running = true;
         try {
             queuePoller = Executors.newSingleThreadScheduledExecutor(r -> {
                 Thread t = new Thread(r, "OpenUrlQueueWatcher");
                 t.setDaemon(true);
                 return t;
             });
-            queuePoller.scheduleWithFixedDelay(() -> {
-                drainQueueFile();
-                drainNotifyQueueFile();
-            }, 600, 600, TimeUnit.MILLISECONDS);
+            scheduleNextFallbackPoll(2500L);
         } catch (Throwable t) {
             Log.w(TAG, "queuePoller setup notice: " + t.getMessage());
         }
+    }
+
+    private void scheduleNextFallbackPoll(long delayMs) {
+        ScheduledExecutorService poller = queuePoller;
+        if (!running || poller == null || poller.isShutdown()) {
+            return;
+        }
+        poller.schedule(() -> {
+            if (!running) {
+                return;
+            }
+            try {
+                drainQueueFile();
+                drainNotifyQueueFile();
+            } finally {
+                long nextMs = CoreRuntimeState.uiInForeground
+                        ? 2_500L
+                        : (CoreRuntimeState.isAgentRecentlyActive(System.currentTimeMillis())
+                                ? 15_000L
+                                : 60_000L);
+                scheduleNextFallbackPoll(nextMs);
+            }
+        }, delayMs, TimeUnit.MILLISECONDS);
     }
 
     private void drainNotifyQueueFile() {
@@ -181,6 +203,7 @@ public final class OpenUrlWatcher {
     }
 
     public void stop() {
+        running = false;
         try {
             appContext.unregisterReceiver(openUrlReceiver);
         } catch (Throwable ignored) {

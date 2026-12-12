@@ -497,9 +497,12 @@ function installUpdaterDomWatchers() {
 
 installUpdaterDomWatchers();
 
+var lastAutoUpdateCheckAt = 0;
 setTimeout(function() {
   try {
+    if (document.hidden) return;
     if (window.Android && typeof window.Android.checkForAppUpdates === 'function') {
+      lastAutoUpdateCheckAt = Date.now();
       window.Android.checkForAppUpdates(false);
     }
   } catch (e) {}
@@ -507,8 +510,21 @@ setTimeout(function() {
 
 setInterval(function() {
   try {
+    if (document.hidden) return;
     if (window.Android && typeof window.Android.checkForAppUpdates === 'function') {
+      lastAutoUpdateCheckAt = Date.now();
       window.Android.checkForAppUpdates(false);
     }
   } catch (e) {}
 }, 60 * 60 * 1000);
+
+document.addEventListener('visibilitychange', function() {
+  try {
+    if (!document.hidden && Date.now() - lastAutoUpdateCheckAt >= 60 * 60 * 1000) {
+      if (window.Android && typeof window.Android.checkForAppUpdates === 'function') {
+        lastAutoUpdateCheckAt = Date.now();
+        window.Android.checkForAppUpdates(false);
+      }
+    }
+  } catch (e) {}
+});

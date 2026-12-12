@@ -37,6 +37,21 @@ public final class WebViewLifecycle {
         }
     }
 
+    /** Pause WebView rendering/animations in background (and JS timers when idle). */
+    public static void pause(WebView webView, boolean pauseTimers) {
+        if (webView == null) {
+            return;
+        }
+        try {
+            webView.onPause();
+            if (pauseTimers) {
+                webView.pauseTimers();
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "failed to pause webView", e);
+        }
+    }
+
     public static void freeMemory(WebView webView) {
         if (webView == null) {
             return;

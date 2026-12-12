@@ -124,14 +124,14 @@
             window.__agAdbPollTimer = 0;
             return;
           }
-          if (sec.offsetParent !== null) refreshStatus();
+          if (!doc.hidden && sec.offsetParent !== null) refreshStatus();
         }, 2000);
       }
     } catch (_) {}
   }
 
   function scheduleScan() {
-    if (scanTimer) return;
+    if (scanTimer || doc.hidden) return;
     scanTimer = setTimeout(function () {
       scanTimer = 0;
       if (!doc.querySelector('[role="dialog"], [data-base-ui-portal], [data-testid="settings-sidebar"], #agy-settings-power-section, #agy-settings-toolbar-section')) {

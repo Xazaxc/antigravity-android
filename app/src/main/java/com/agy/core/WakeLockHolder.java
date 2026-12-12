@@ -12,13 +12,15 @@ import android.util.Log;
 public final class WakeLockHolder {
 
     private static final String TAG = "WakeLockHolder";
+    private static final long DEFAULT_LEASE_MS = 10 * 60_000L;
 
     private PowerManager.WakeLock wakeLock;
 
     public synchronized void acquire(Context context) {
-        if (wakeLock != null && wakeLock.isHeld()) {
-            return;
-        }
+        acquire(context, DEFAULT_LEASE_MS);
+    }
+
+    public synchronized void acquire(Context context, long leaseMs) {
         try {
             PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
             if (pm != null) {
@@ -26,7 +28,9 @@ public final class WakeLockHolder {
                     wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "agy::core");
                     wakeLock.setReferenceCounted(false);
                 }
-                if (!wakeLock.isHeld()) {
+                if (leaseMs > 0L) {
+                    wakeLock.acquire(leaseMs);
+                } else if (!wakeLock.isHeld()) {
                     wakeLock.acquire();
                 }
             }

@@ -27,8 +27,21 @@ function installGpu(doc) {
         ' animation: agySheetIn 220ms cubic-bezier(0.22, 1.08, 0.36, 1); }' +
         'aside, [data-testid="left-sidebar"], [data-testid="aux-sidebar"] {' +
         ' transition-duration: 220ms !important; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important; }' +
+        'html[data-ag-hidden="1"] *, html[data-ag-hidden="1"] *::before, html[data-ag-hidden="1"] *::after {' +
+        ' animation-play-state: paused !important; transition: none !important; }' +
         '*{ -webkit-tap-highlight-color: transparent; }';
       (doc.head || doc.documentElement).appendChild(gpu);
+    }
+    if (!doc.__agHiddenPowerWired) {
+      doc.__agHiddenPowerWired = true;
+      var syncHidden = function () {
+        try {
+          if (doc.hidden) doc.documentElement.setAttribute('data-ag-hidden', '1');
+          else doc.documentElement.removeAttribute('data-ag-hidden');
+        } catch (_) {}
+      };
+      syncHidden();
+      doc.addEventListener('visibilitychange', syncHidden, true);
     }
   } catch (e) {}
 }

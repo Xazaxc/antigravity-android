@@ -21,6 +21,10 @@ public final class AppLifecycle {
         WebViewLifecycle.resumeTimers(webView);
     }
 
+    public static void pauseBackground(WebView webView, boolean keepJsTimersAlive) {
+        WebViewLifecycle.pause(webView, !keepJsTimersAlive);
+    }
+
     public static void trimMemory(int level, Handler handler, WebViewHost host) {
         // Intentionally do not invoke deprecated WebView.freeMemory() on background trim:
         // switching to an external browser (e.g. OAuth login) or another app triggers

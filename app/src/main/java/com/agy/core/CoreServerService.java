@@ -34,10 +34,15 @@ public final class CoreServerService extends Service {
 
     public static final String ACTION_STOP = "com.agy.core.ACTION_STOP";
 
-    private static final long POWER_CHECK_INTERVAL_MS = 30_000L;
-    private static final long AGENT_ACTIVITY_LEASE_MS = 90_000L;
+    private static final long POWER_CHECK_ACTIVE_MS = 30_000L;
+    private static final long POWER_CHECK_BG_TIMEOUT_MAX_MS = 120_000L;
+    private static final long POWER_CHECK_BG_IDLE_MS = 5 * 60_000L;
 
     private static volatile CoreServerService runningInstance;
+    private static int cachedDaemonPid = -1;
+    private static long cachedTasksMtime = -1L;
+    private static long cachedTasksLen = -1L;
+    private static boolean cachedDaemonActive = false;
 
     private RuntimeManager runtime;
     private WakeLockHolder wakeLock;
@@ -55,9 +60,9 @@ public final class CoreServerService extends Service {
             if (!powerLoopActive) {
                 return;
             }
-            evaluatePowerState();
+            long nextDelayMs = evaluatePowerState();
             if (powerLoopActive) {
-                powerHandler.postDelayed(this, POWER_CHECK_INTERVAL_MS);
+                powerHandler.postDelayed(this, nextDelayMs);
             }
         }
     };
@@ -86,7 +91,16 @@ public final class CoreServerService extends Service {
     }
 
     private void schedulePowerCheckNow() {
-        powerHandler.post(this::evaluatePowerState);
+        powerHandler.post(() -> {
+            if (!powerLoopActive) {
+                return;
+            }
+            powerHandler.removeCallbacks(powerTick);
+            long nextDelayMs = evaluatePowerState();
+            if (powerLoopActive) {
+                powerHandler.postDelayed(powerTick, nextDelayMs);
+            }
+        });
     }
 
     @Override
@@ -123,8 +137,10 @@ public final class CoreServerService extends Service {
 
         powerLoopActive = true;
         idleSinceMs = 0L;
-        evaluatePowerState();
-        powerHandler.postDelayed(powerTick, POWER_CHECK_INTERVAL_MS);
+        long nextDelayMs = evaluatePowerState();
+        if (powerLoopActive) {
+            powerHandler.postDelayed(powerTick, nextDelayMs);
+        }
     }
 
     @Override
@@ -169,11 +185,13 @@ public final class CoreServerService extends Service {
         if (!powerLoopActive) {
             powerLoopActive = true;
             idleSinceMs = 0L;
-            powerHandler.removeCallbacks(powerTick);
-            powerHandler.postDelayed(powerTick, POWER_CHECK_INTERVAL_MS);
         }
+        powerHandler.removeCallbacks(powerTick);
         ForegroundNotification.start(this);
-        evaluatePowerState();
+        long nextDelayMs = evaluatePowerState();
+        if (powerLoopActive) {
+            powerHandler.postDelayed(powerTick, nextDelayMs);
+        }
         return PowerPrefs.isKeepAwakeAlways(this) ? START_STICKY : START_NOT_STICKY;
     }
 
@@ -234,9 +252,9 @@ public final class CoreServerService extends Service {
         }
     }
 
-    private void evaluatePowerState() {
+    private long evaluatePowerState() {
         if (!powerLoopActive) {
-            return;
+            return POWER_CHECK_BG_IDLE_MS;
         }
         long now = System.currentTimeMillis();
         boolean keepAwakeAlways = PowerPrefs.isKeepAwakeAlways(this);
@@ -246,11 +264,14 @@ public final class CoreServerService extends Service {
 
         if (wakeLock != null) {
             boolean wasHeld = wakeLock.isHeld();
-            if (needWakeLock && !wasHeld) {
+            if (needWakeLock) {
+                // Refresh bounded 10m WakeLock lease while active/foreground.
                 wakeLock.acquire(this);
-                Log.i(TAG, "wakelock acquired (fg=" + inForeground
-                        + ", activeWork=" + activeWork + ", always=" + keepAwakeAlways + ")");
-            } else if (!needWakeLock && wasHeld) {
+                if (!wasHeld) {
+                    Log.i(TAG, "wakelock acquired (fg=" + inForeground
+                            + ", activeWork=" + activeWork + ", always=" + keepAwakeAlways + ")");
+                }
+            } else if (wasHeld) {
                 wakeLock.release();
                 Log.i(TAG, "wakelock released (idle in background)");
             }
@@ -259,27 +280,31 @@ public final class CoreServerService extends Service {
 
         if (keepAwakeAlways || inForeground || activeWork) {
             idleSinceMs = 0L;
-            return;
+            // When keepAwakeAlways is on while idle in background, no need to poll every 30s.
+            return (inForeground || activeWork) ? POWER_CHECK_ACTIVE_MS : POWER_CHECK_BG_IDLE_MS;
         }
 
         int idleTimeoutMin = PowerPrefs.getIdleTimeoutMinutes(this);
         if (idleTimeoutMin <= 0) {
             idleSinceMs = 0L;
-            return;
+            return POWER_CHECK_BG_IDLE_MS;
         }
 
         if (idleSinceMs == 0L) {
             idleSinceMs = now;
-            return;
         }
 
         long idleMs = now - idleSinceMs;
-        if (idleMs >= idleTimeoutMin * 60_000L) {
+        long timeoutMs = idleTimeoutMin * 60_000L;
+        if (idleMs >= timeoutMs) {
             Log.i(TAG, "background idle timeout (" + idleTimeoutMin
                     + "m) reached with no active work -> stopping CoreServerService");
             CoreRuntimeState.intentionalStop = true;
             stopCleanly(false);
+            return POWER_CHECK_BG_IDLE_MS;
         }
+        long remainingMs = timeoutMs - idleMs;
+        return Math.max(POWER_CHECK_ACTIVE_MS, Math.min(POWER_CHECK_BG_TIMEOUT_MAX_MS, remainingMs));
     }
 
     private boolean hasActiveBackgroundWork() {
@@ -290,8 +315,7 @@ public final class CoreServerService extends Service {
         if (CoreRuntimeState.restarting) {
             return true;
         }
-        long lastAgent = CoreRuntimeState.lastAgentActivityMs;
-        if (lastAgent > 0L && (now - lastAgent) < AGENT_ACTIVITY_LEASE_MS) {
+        if (CoreRuntimeState.isAgentRecentlyActive(now)) {
             return true;
         }
         return hasActiveAgyDaemonTasks(getFilesDir());
@@ -307,6 +331,8 @@ public final class CoreServerService extends Service {
             File pidFile = new File(daemonDir, "daemon.pid");
             File tasksFile = new File(daemonDir, "tasks.json");
             if (!pidFile.isFile() || !tasksFile.isFile() || tasksFile.length() <= 2) {
+                cachedDaemonPid = -1;
+                cachedDaemonActive = false;
                 return false;
             }
             String pidText = readSmallUtf8(pidFile, 64).trim();
@@ -315,20 +341,32 @@ public final class CoreServerService extends Service {
             }
             int pid = Integer.parseInt(pidText);
             if (pid <= 0 || !new File("/proc/" + pid).exists()) {
+                cachedDaemonPid = -1;
+                cachedDaemonActive = false;
                 return false;
+            }
+            long mtime = tasksFile.lastModified();
+            long len = tasksFile.length();
+            if (pid == cachedDaemonPid && mtime == cachedTasksMtime && len == cachedTasksLen) {
+                return cachedDaemonActive;
             }
             String tasksRaw = readSmallUtf8(tasksFile, 256 * 1024).trim();
-            if (!tasksRaw.startsWith("[")) {
-                return false;
-            }
-            JSONArray arr = new JSONArray(tasksRaw);
-            for (int i = 0; i < arr.length(); i++) {
-                JSONObject item = arr.optJSONObject(i);
-                if (item != null && item.optBoolean("enabled", true)) {
-                    return true;
+            boolean active = false;
+            if (tasksRaw.startsWith("[")) {
+                JSONArray arr = new JSONArray(tasksRaw);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject item = arr.optJSONObject(i);
+                    if (item != null && item.optBoolean("enabled", true)) {
+                        active = true;
+                        break;
+                    }
                 }
             }
-            return false;
+            cachedDaemonPid = pid;
+            cachedTasksMtime = mtime;
+            cachedTasksLen = len;
+            cachedDaemonActive = active;
+            return active;
         } catch (Throwable ignored) {
             return false;
         }
