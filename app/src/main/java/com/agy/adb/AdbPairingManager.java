@@ -613,6 +613,75 @@ public final class AdbPairingManager {
         return "";
     }
 
+    /** Returns the currently connected ADB target serial/host, refreshing via `adb devices` if needed. */
+    public String getConnectedTarget() {
+        if (!isAdbInstalled() && !autoInstallAdb()) {
+            return "";
+        }
+        String dev = parseConnectedDevice(runAdb("devices").output);
+        if (!dev.isEmpty()) {
+            connectedDevice = dev;
+            return dev;
+        }
+        if (connectedDevice != null && !connectedDevice.isEmpty()) {
+            runAdb("connect", connectedDevice);
+            dev = parseConnectedDevice(runAdb("devices").output);
+            if (!dev.isEmpty()) {
+                connectedDevice = dev;
+                return dev;
+            }
+        }
+        return "";
+    }
+
+    /** True when AGY's own built-in ADB has an active connected target (no Shizuku required). */
+    public boolean isAdbConnected() {
+        return !getConnectedTarget().isEmpty();
+    }
+
+    /** Executes a shell command via AGY's built-in ADB (`adb -s <target> shell`). */
+    public String execShell(String cmd) {
+        if (cmd == null || cmd.trim().isEmpty()) {
+            return "error: empty command";
+        }
+        String target = getConnectedTarget();
+        if (target.isEmpty()) {
+            return "error: built-in ADB not connected (enable Wireless Debugging and pair in Antigravity)";
+        }
+        CmdResult res = runAdb("-s", target, "shell", "env -u LD_LIBRARY_PATH " + cmd);
+        String out = res.output != null ? res.output.trim() : "";
+        if (res.exitCode != 0 && out.isEmpty()) {
+            return "error: adb shell exited " + res.exitCode;
+        }
+        return out;
+    }
+
+    /** Pushes an APK and schedules detached `pm install -r` via AGY's built-in ADB (no Shizuku). */
+    public boolean pushAndInstallApkDetached(File apkFile, String pkg) {
+        try {
+            if (apkFile == null || !apkFile.isFile()) return false;
+            String target = getConnectedTarget();
+            if (target.isEmpty()) return false;
+
+            String remoteTmp = "/data/local/tmp/agy_ota_" + pkg.replace('.', '_') + ".apk";
+            runAdb("-s", target, "shell", "rm -f " + remoteTmp);
+            CmdResult pushRes = runAdb("-s", target, "push", apkFile.getAbsolutePath(), remoteTmp);
+            if (pushRes.exitCode != 0) {
+                Log.w(TAG, "Built-in ADB push failed: " + pushRes.output);
+                return false;
+            }
+            String installCmd = "nohup sh -c 'sleep 0.6; pm install -r " + remoteTmp
+                    + " >/dev/null 2>&1; rm -f " + remoteTmp
+                    + "; monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1'"
+                    + " </dev/null >/dev/null 2>&1 &";
+            CmdResult shRes = runAdb("-s", target, "shell", installCmd);
+            return shRes.exitCode == 0;
+        } catch (Throwable t) {
+            Log.w(TAG, "Built-in ADB install failed: " + t.getMessage());
+            return false;
+        }
+    }
+
     private static final class CmdResult {
         final int exitCode;
         final String output;

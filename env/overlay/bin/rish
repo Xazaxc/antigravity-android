@@ -1,29 +1,24 @@
 #!/system/bin/sh
-BASEDIR=$(dirname "$0")
-DEX=""
-for d in "$BASEDIR" "$BASEDIR/../share/rish" "$PREFIX/share/rish" "$PREFIX/../runtime/bin" "/data/user/0/com.agy/files/runtime/bin" "/data/data/com.agy/files/runtime/bin"; do
-  if [ -f "$d/rish_shizuku.dex" ]; then
-    DEX="$d/rish_shizuku.dex"
-    break
-  fi
-done
+# Forced Built-in ADB shell wrapper (no Shizuku required).
+AGY_HOME="/data/user/0/com.agy/files"
+export HOME="${HOME:-$AGY_HOME}"
+export PATH="$AGY_HOME/usr/bin:$PATH"
+ADB_BIN="$AGY_HOME/usr/bin/adb"
 
-if [ -z "$DEX" ]; then
-  echo "rish: rish_shizuku.dex not found" >&2
+if [ ! -x "$ADB_BIN" ]; then
+  echo "rish(adb): $ADB_BIN not found (install android-tools or pair Wireless ADB in Antigravity)" >&2
   exit 1
 fi
 
-SDK=$(/system/bin/getprop ro.build.version.sdk 2>/dev/null || echo 0)
-if [ "$SDK" -ge 34 ]; then
-  if [ -w "$DEX" ]; then
-    chmod 400 "$DEX" 2>/dev/null
-  fi
-  if [ -w "$DEX" ]; then
-    echo "Cannot remove the write permission of $DEX." >&2
-    exit 1
-  fi
+DEV=$("$ADB_BIN" devices 2>/dev/null | awk 'NR>1 && $2=="device"{print $1; exit}')
+if [ -z "$DEV" ]; then
+  echo "rish(adb): no connected ADB device (enable Wireless Debugging and pair in Antigravity)" >&2
+  exit 1
 fi
 
-# Bundled with the AGY app: default to its own package id.
-[ -z "$RISH_APPLICATION_ID" ] && export RISH_APPLICATION_ID="com.agy"
-exec env -u LD_PRELOAD -u LD_LIBRARY_PATH /system/bin/app_process -Djava.class.path="$DEX" /system/bin --nice-name=rish rikka.shizuku.shell.ShizukuShellLoader "$@"
+if [ "$1" = "-c" ]; then
+  shift
+  exec "$ADB_BIN" -s "$DEV" shell "$*"
+fi
+
+exec "$ADB_BIN" -s "$DEV" shell "$@"

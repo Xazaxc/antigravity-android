@@ -79,6 +79,7 @@ public final class AppHtmlInjector {
                     + "getPowerSettingsJson:function(){return _nb.getPowerSettingsJson();},"
                     + "setPowerSettings:function(k,s,m){return _nb.setPowerSettingsAuth(_bt,!!k,!!s,Number(m)||0);},"
                     + "stopCoreAndExit:function(){return _nb.stopCoreAndExitAuth(_bt);},"
+                    + "relaunchApp:function(){return _nb.relaunchAppAuth(_bt);},"
                     + "reportAgentActivity:function(){return _nb.reportAgentActivityAuth(_bt);},"
                     + "startAdbPairing:function(){return _nb.startAdbPairingAuth(_bt);},"
                     + "stopAdbPairing:function(){return _nb.stopAdbPairingAuth(_bt);},"

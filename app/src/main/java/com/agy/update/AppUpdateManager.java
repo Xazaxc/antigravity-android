@@ -57,10 +57,11 @@ public final class AppUpdateManager {
     public static final String STATE_READY = "ready";
 
     private static final String RELEASES_LATEST_URL =
+    private static final String RELEASES_LATEST_URL =
             "https://api.github.com/repos/Xazaxc/antigravity-android/releases/latest";
     private static final String RELEASES_HTML_URL =
             "https://github.com/Xazaxc/antigravity-android/releases/latest";
-    private static final String USER_AGENT = "Antigravity-Android-Updater/2.38.5";
+    private static final String USER_AGENT = "Antigravity-Android-Updater/2.40.0";
     private static final long MIN_AUTO_CHECK_GAP_MS = 45_000L;
     private static final String UPDATES_CHANNEL_ID = "agy_updates_channel";
     private static final String UPDATE_NOTIFICATION_TAG = "agy_ota_ready";
@@ -226,7 +227,7 @@ public final class AppUpdateManager {
             }
         } catch (Throwable ignored) {
         }
-        return "2.38.5";
+        return "2.40.0";
     }
 
     public static String normalizeVersion(String raw) {
@@ -541,7 +542,7 @@ public final class AppUpdateManager {
             return;
         }
         Thread installerThread = new Thread(() -> {
-            if (trySilentInstallViaShizuku(apk)) {
+            if (trySilentInstallViaBuiltinAdb(apk)) {
                 return;
             }
             mainHandler.post(() -> launchSystemPackageInstaller(MainActivity.activeActivity));
@@ -550,88 +551,21 @@ public final class AppUpdateManager {
         installerThread.start();
     }
 
-    private boolean trySilentInstallViaShizuku(File apkFile) {
+    private boolean trySilentInstallViaBuiltinAdb(File apkFile) {
         try {
-            ShizukuBridge shizuku = new ShizukuBridge(appContext);
-            if (!shizuku.isAvailable()) {
+            com.agy.adb.AdbPairingManager adb = com.agy.adb.AdbPairingManager.getInstance(appContext);
+            if (!adb.isAdbConnected()) {
                 return false;
             }
-            String idCheck = shizuku.exec("id");
-            if (idCheck == null || (!idCheck.contains("uid=2000") && !idCheck.contains("uid=0"))) {
-                return false;
-            }
-
-            File rish = new RishLocator(appContext).rishBinary();
-            if (!rish.isFile() || !rish.canExecute()) {
-                return false;
-            }
-
             String pkg = appContext.getPackageName();
-            String remoteTmp = "/data/local/tmp/agy_ota_" + pkg.replace('.', '_') + ".apk";
-
-            showToast("Installing update via Shizuku…");
-
-            ProcessBuilder pb = new ProcessBuilder(
-                    rish.getAbsolutePath(),
-                    "-c",
-                    "env -u LD_LIBRARY_PATH sh -c 'rm -f " + remoteTmp
-                            + " && cat > " + remoteTmp
-                            + " && chmod 644 " + remoteTmp
-                            + " && wc -c < " + remoteTmp + "'");
-            pb.redirectErrorStream(true);
-            Map<String, String> env = pb.environment();
-            env.remove("LD_LIBRARY_PATH");
-            env.put("RISH_APPLICATION_ID", pkg);
-            pb.directory(appContext.getFilesDir());
-
-            Process p = pb.start();
-            try (InputStream fis = new BufferedInputStream(new FileInputStream(apkFile), 65536);
-                 OutputStream pos = new BufferedOutputStream(p.getOutputStream(), 65536)) {
-                byte[] buf = new byte[65536];
-                int n;
-                while ((n = fis.read(buf)) != -1) {
-                    pos.write(buf, 0, n);
-                }
-                pos.flush();
+            showToast("Installing update via Built-in ADB…");
+            if (adb.pushAndInstallApkDetached(apkFile, pkg)) {
+                Log.i(TAG, "Detached Built-in ADB pm install scheduled for " + pkg);
+                return true;
             }
-
-            StringBuilder out = new StringBuilder();
-            try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    out.append(line.trim());
-                }
-            }
-            int code = p.waitFor();
-            if (code != 0) {
-                Log.w(TAG, "Shizuku stream APK exited " + code + ": " + out);
-                return false;
-            }
-
-            long remoteBytes = -1L;
-            try {
-                remoteBytes = Long.parseLong(out.toString().replaceAll("[^0-9]", ""));
-            } catch (NumberFormatException ignored) {
-            }
-            if (remoteBytes != apkFile.length()) {
-                shizuku.exec("rm -f " + remoteTmp);
-                Log.w(TAG, "Shizuku size mismatch: " + remoteBytes + " != " + apkFile.length());
-                return false;
-            }
-
-            String installCmd = "nohup sh -c 'sleep 0.6; pm install -r " + remoteTmp
-                    + " >/dev/null 2>&1; rm -f " + remoteTmp
-                    + "; monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1'"
-                    + " </dev/null >/dev/null 2>&1 &";
-            String res = shizuku.exec(installCmd);
-            if (res != null && res.startsWith("error:")) {
-                shizuku.exec("rm -f " + remoteTmp);
-                return false;
-            }
-            Log.i(TAG, "Detached Shizuku pm install scheduled for " + remoteTmp);
-            return true;
+            return false;
         } catch (Throwable t) {
-            Log.w(TAG, "Shizuku install fallback: " + t.getMessage());
+            Log.w(TAG, "Built-in ADB install fallback: " + t.getMessage());
             return false;
         }
     }
