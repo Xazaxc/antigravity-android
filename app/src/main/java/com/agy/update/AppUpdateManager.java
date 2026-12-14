@@ -57,7 +57,6 @@ public final class AppUpdateManager {
     public static final String STATE_READY = "ready";
 
     private static final String RELEASES_LATEST_URL =
-    private static final String RELEASES_LATEST_URL =
             "https://api.github.com/repos/Xazaxc/antigravity-android/releases/latest";
     private static final String RELEASES_HTML_URL =
             "https://github.com/Xazaxc/antigravity-android/releases/latest";
