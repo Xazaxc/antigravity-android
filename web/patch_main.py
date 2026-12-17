@@ -195,7 +195,7 @@ def patch_main(file_path):
     )
     if visibility_gate not in content:
         content = must_replace(content, notification_gate, visibility_gate, "notification_visibility")
-        with open(file_path, "w", encoding="utf-8", newline="") as f:
+        with open(file_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(content)
 
     if (
