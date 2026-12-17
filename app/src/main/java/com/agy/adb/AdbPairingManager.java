@@ -631,6 +631,9 @@ public final class AdbPairingManager {
                 return dev;
             }
         }
+        if (connectPort > 0 && !connectHost.isEmpty() && attemptConnectToKnownHost()) {
+            return connectedDevice != null ? connectedDevice : "";
+        }
         return "";
     }
 
@@ -648,7 +651,7 @@ public final class AdbPairingManager {
         if (target.isEmpty()) {
             return "error: built-in ADB not connected (enable Wireless Debugging and pair in Antigravity)";
         }
-        CmdResult res = runAdb("-s", target, "shell", "env -u LD_LIBRARY_PATH " + cmd);
+        CmdResult res = runAdb("-s", target, "shell", "unset LD_LIBRARY_PATH; " + cmd);
         String out = res.output != null ? res.output.trim() : "";
         if (res.exitCode != 0 && out.isEmpty()) {
             return "error: adb shell exited " + res.exitCode;
