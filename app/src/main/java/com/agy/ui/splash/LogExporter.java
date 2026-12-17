@@ -42,8 +42,8 @@ public final class LogExporter {
         StringBuilder sb = new StringBuilder();
         sb.append("=== Antigravity Diagnostics ===\n");
         sb.append("Timestamp: ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())).append("\n");
-        String verName = "2.40.0";
-        long verCode = 57;
+        String verName = "2.41.1";
+        long verCode = 59;
         if (context != null) {
             try {
                 android.content.pm.PackageInfo pi = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
@@ -111,8 +111,7 @@ public final class LogExporter {
                         "تم نسخ السجلات إلى الحافظة",
                         "日志已复制到剪贴板",
                         "日誌已複製到剪貼簿",
-                        "Логи скопированы в буфер обмена",
-                        "Log disalin ke papan klip"), Toast.LENGTH_SHORT).show();
+                        "Логи скопированы в буфер обмена"), Toast.LENGTH_SHORT).show();
             }
         } catch (Exception e) {
             Toast.makeText(context, com.agy.i18n.AppLanguageManager.tr(
@@ -122,8 +121,7 @@ public final class LogExporter {
                     "فشل نسخ السجلات: ",
                     "复制日志失败：",
                     "複製日誌失敗：",
-                    "Не удалось скопировать логи: ",
-                    "Gagal menyalin log: ") + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    "Не удалось скопировать логи: ") + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 

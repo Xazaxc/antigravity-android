@@ -61,7 +61,7 @@ function getInstalledAppVersion() {
       if (v) return String(v);
     }
   } catch (e) {}
-  return (CONFIG && CONFIG.appVersion) || VERSION || '2.40.0';
+  return (CONFIG && CONFIG.appVersion) || VERSION || '2.41.1';
 }
 
 function readNativeUpdaterState() {
@@ -99,8 +99,7 @@ function renderMobileUpdatePill() {
   if (typeof document === 'undefined' || !document.body) return;
   var existing = document.getElementById('agy-mobile-update-pill');
   var st = lastUpdaterState || { type: 'idle' };
-  var hasUpdate = st.type === 'ready' || st.type === 'available for download';
-  var readyVer = hasUpdate && st.update && st.update.version ? String(st.update.version) : '';
+  var readyVer = st.type === 'ready' && st.update && st.update.version ? String(st.update.version) : '';
 
   if (!readyVer || dismissedBannerVersion === readyVer || isNativeUpdateButtonVisible()) {
     if (existing && existing.parentNode) {
@@ -148,9 +147,7 @@ function renderMobileUpdatePill() {
 
     var subEl = document.createElement('span');
     subEl.style.cssText = 'font-size:11px;opacity:0.75;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-    subEl.textContent = st.type === 'ready'
-      ? 'Downloaded & verified · keeps all data'
-      : 'New upstream release · rebuild fork to update';
+    subEl.textContent = 'Downloaded & verified · keeps all data';
 
     textCol.appendChild(titleEl);
     textCol.appendChild(subEl);
@@ -174,7 +171,7 @@ function renderMobileUpdatePill() {
       'line-height:1.2',
       'cursor:pointer'
     ].join(';');
-    installBtn.textContent = st.type === 'ready' ? 'Update' : 'View';
+    installBtn.textContent = 'Update';
     installBtn.addEventListener('click', function() {
       window.electronUpdater.applyUpdate();
     });
@@ -211,7 +208,7 @@ function renderMobileUpdatePill() {
 
   setAttrIfChanged(existing, 'data-version', readyVer);
   var tNode = document.getElementById('agy-mobile-update-pill-title');
-  setTextIfChanged(tNode, st.type === 'ready' ? ('Update v' + readyVer + ' ready') : ('Upstream v' + readyVer + ' available'));
+  setTextIfChanged(tNode, 'Update v' + readyVer + ' ready');
 }
 
 function renderSettingsUpdatesSection() {
@@ -273,7 +270,7 @@ function renderSettingsUpdatesSection() {
     actionBtn.setAttribute('data-testid', 'agy-settings-updates-btn');
     actionBtn.addEventListener('click', function() {
       var stNow = lastUpdaterState || { type: 'idle' };
-      if (stNow.type === 'ready' || stNow.type === 'available for download') {
+      if (stNow.type === 'ready') {
         window.electronUpdater.applyUpdate();
       } else if (stNow.type !== 'checking for updates' && stNow.type !== 'downloading') {
         window.electronUpdater.checkForUpdates();
@@ -302,14 +299,11 @@ function renderSettingsUpdatesSection() {
   var installedVer = getInstalledAppVersion();
   var st = lastUpdaterState || { type: 'idle' };
   var targetVer = st.update && st.update.version ? String(st.update.version) : '';
-  var hasUpdate = (st.type === 'available for download' || st.type === 'downloading' || st.type === 'ready') && targetVer;
-
-  sec.style.display = hasUpdate ? '' : 'none';
 
   var badge = document.getElementById('agy-settings-updates-badge');
   var desc = document.getElementById('agy-settings-updates-desc');
   var btn = document.getElementById('agy-settings-updates-btn');
-  if (!badge || !desc || !btn || !hasUpdate) return;
+  if (!badge || !desc || !btn) return;
 
   if (st.type === 'ready' && targetVer) {
     setTextIfChanged(badge, 'v' + installedVer + ' \u2192 v' + targetVer);
@@ -318,14 +312,7 @@ function renderSettingsUpdatesSection() {
     setTextIfChanged(btn, 'Restart to Update');
     setClassIfChanged(btn, 'px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer border-none');
     setCssIfChanged(btn, 'background:#3b82f6;color:#ffffff;border:none;border-radius:9999px;padding:6px 13px;font-size:12px;font-weight:600;cursor:pointer;');
-  } else if (st.type === 'available for download' && targetVer) {
-    setTextIfChanged(badge, 'v' + installedVer + ' \u2192 v' + targetVer);
-    setTextIfChanged(desc, 'New upstream release v' + targetVer + ' available. Rebuild fork to update.');
-    if (btn.disabled !== false) btn.disabled = false;
-    setTextIfChanged(btn, 'View Release');
-    setClassIfChanged(btn, 'px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer border-none');
-    setCssIfChanged(btn, 'background:#3b82f6;color:#ffffff;border:none;border-radius:9999px;padding:6px 13px;font-size:12px;font-weight:600;cursor:pointer;');
-  } else if (st.type === 'downloading') {
+  } else if (st.type === 'downloading' || st.type === 'available for download') {
     setTextIfChanged(badge, 'v' + installedVer);
     setTextIfChanged(desc, 'Downloading update' + (targetVer ? ' v' + targetVer : '') + ' in background\u2026');
     if (btn.disabled !== true) btn.disabled = true;
@@ -497,12 +484,9 @@ function installUpdaterDomWatchers() {
 
 installUpdaterDomWatchers();
 
-var lastAutoUpdateCheckAt = 0;
 setTimeout(function() {
   try {
-    if (document.hidden) return;
     if (window.Android && typeof window.Android.checkForAppUpdates === 'function') {
-      lastAutoUpdateCheckAt = Date.now();
       window.Android.checkForAppUpdates(false);
     }
   } catch (e) {}
@@ -510,21 +494,8 @@ setTimeout(function() {
 
 setInterval(function() {
   try {
-    if (document.hidden) return;
     if (window.Android && typeof window.Android.checkForAppUpdates === 'function') {
-      lastAutoUpdateCheckAt = Date.now();
       window.Android.checkForAppUpdates(false);
     }
   } catch (e) {}
 }, 60 * 60 * 1000);
-
-document.addEventListener('visibilitychange', function() {
-  try {
-    if (!document.hidden && Date.now() - lastAutoUpdateCheckAt >= 60 * 60 * 1000) {
-      if (window.Android && typeof window.Android.checkForAppUpdates === 'function') {
-        lastAutoUpdateCheckAt = Date.now();
-        window.Android.checkForAppUpdates(false);
-      }
-    }
-  } catch (e) {}
-});
