@@ -84,6 +84,56 @@ public final class CoreInstaller {
         // no recursive chmod is needed on a warm launch.
         rm.writeNetworkConfig();
         rm.startNetworkMonitor();
+        if (upToDate && isWarmHousekeepingCurrent(rm)) {
+            scheduleBackgroundHousekeeping(rm, ctx);
+        } else {
+            runHousekeeping(rm, ctx);
+            writeWarmHousekeepingStamp(rm, ctx);
+        }
+    }
+
+    private static final String WARM_HOUSEKEEPING_MARKER = ".warm_housekeeping";
+
+    private static String computeWarmStamp(RuntimeManager rm, Context ctx) {
+        long lastUpdate = 0L;
+        try {
+            lastUpdate = ctx.getPackageManager()
+                    .getPackageInfo(ctx.getPackageName(), 0).lastUpdateTime;
+        } catch (Exception ignored) {
+        }
+        int pluginCount = 0;
+        File pluginsDir = new File(new File(rm.getGeminiDir(), "config"), "plugins");
+        String[] entries = pluginsDir.list();
+        if (entries != null) {
+            pluginCount = entries.length;
+        }
+        return lastUpdate + ":" + pluginCount;
+    }
+
+    private static boolean isWarmHousekeepingCurrent(RuntimeManager rm) {
+        File bin = rm.getBinDir();
+        if (!new File(bin, "sh").isFile()
+                || !new File(bin, "bash").isFile()
+                || !new File(bin, "open-url").isFile()) {
+            return false;
+        }
+        File stamp = new File(rm.getRuntimeDir(), WARM_HOUSEKEEPING_MARKER);
+        if (!stamp.isFile()) {
+            return false;
+        }
+        try {
+            String actual = com.agy.util.IoUtil.readAll(new java.io.FileInputStream(stamp), "UTF-8").trim();
+            return computeWarmStamp(rm, rm.appContext()).equals(actual);
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static void writeWarmHousekeepingStamp(RuntimeManager rm, Context ctx) {
+        writeMarker(rm.getRuntimeDir(), WARM_HOUSEKEEPING_MARKER, computeWarmStamp(rm, ctx));
+    }
+
+    private static void runHousekeeping(RuntimeManager rm, Context ctx) {
         OnboardingSeeder.seed(ctx, rm.getAppDataDir(), rm.getProjectsDir());
         com.agy.bridge.EngineBridge.normalizeExistingPlugins(
                 rm.getGeminiDir(), ctx.getFilesDir().getAbsolutePath());
@@ -96,6 +146,22 @@ public final class CoreInstaller {
         if (EnvInstaller.isInstalled(ctx)) {
             ShellBridgeInstaller.install(rm);
         }
+    }
+
+    private static void scheduleBackgroundHousekeeping(final RuntimeManager rm, final Context ctx) {
+        Thread t = new Thread(() -> {
+            synchronized (RUNTIME_LOCK) {
+                try {
+                    runHousekeeping(rm, ctx);
+                    writeWarmHousekeepingStamp(rm, ctx);
+                } catch (Throwable tr) {
+                    Log.w(TAG, "background housekeeping failed: " + tr.getMessage());
+                }
+            }
+        }, "CoreWarmHousekeeping");
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.setDaemon(true);
+        t.start();
     }
 
     private static boolean isRuntimeUpToDate(RuntimeManager rm, String expectedHash) {

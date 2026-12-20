@@ -239,6 +239,9 @@ public final class CoreProcessSupervisor {
      * and waits up to 2.5s for {@code 127.0.0.1:<port>} to close before spawning a new core.
      */
     private void ensurePortFreeBeforeLaunch(int port, Writer log) {
+        if (!CoreReadyProbe.isPortOpen(port, 60)) {
+            return;
+        }
         List<Integer> stalePids = findSameUidCorePids(port);
         if (!stalePids.isEmpty()) {
             Log.w(TAG, "reaping stale same-UID core process(es) before launch: " + stalePids);

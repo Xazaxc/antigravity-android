@@ -56,7 +56,7 @@ public class MainActivity extends Activity
     private static final int REQUEST_BACKUP_EXPORT = 1004;
     private static final int REQUEST_BACKUP_RESTORE = 1005;
     private static final long SPLASH_TIMEOUT_MS = 45000;
-    private static final long POLL_INTERVAL_MS = 50;
+    private static final long POLL_INTERVAL_MS = 25;
 
     public static volatile MainActivity activeActivity;
 

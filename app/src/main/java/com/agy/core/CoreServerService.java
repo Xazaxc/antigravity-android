@@ -192,7 +192,9 @@ public final class CoreServerService extends Service {
         supervisor = new CoreProcessSupervisor(this, runtime, openUrlWatcher);
         supervisor.start();
 
-        new ShizukuBridge(this).applyBackgroundSurvivabilityTweaksAsync();
+        powerHandler.postDelayed(
+                () -> new ShizukuBridge(this).applyBackgroundSurvivabilityTweaksAsync(),
+                2500L);
 
         powerLoopActive = true;
         idleSinceMs = 0L;
