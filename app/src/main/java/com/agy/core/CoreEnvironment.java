@@ -75,6 +75,12 @@ public final class CoreEnvironment {
         env.put("XDG_DATA_DIRS", rm.getRuntimeDir().getAbsolutePath());
         env.put("XDG_DATA_HOME", new File(files, ".local/share").getAbsolutePath());
         env.put("XDG_CONFIG_HOME", new File(files, ".config").getAbsolutePath());
+        // Expose deep device profile snapshot path and core hardware facts to agents/scripts.
+        env.put("AGY_DEVICE_PROFILE", com.agy.runtime.DeviceProfileCollector.snapshotFile(rm.appContext()).getAbsolutePath());
+        env.put("AGY_DEVICE_BRAND", android.os.Build.BRAND != null ? android.os.Build.BRAND : "");
+        env.put("AGY_DEVICE_MODEL", android.os.Build.MODEL != null ? android.os.Build.MODEL : "");
+        env.put("AGY_ANDROID_SDK", String.valueOf(android.os.Build.VERSION.SDK_INT));
+        env.put("AGY_CPU_ABIS", android.text.TextUtils.join(",", android.os.Build.SUPPORTED_ABIS));
         // The glibc loader resolves libraries via --library-path; keep bionic's out of the way.
         env.remove("LD_LIBRARY_PATH");
         // Do NOT export LD_PRELOAD into the process environment!

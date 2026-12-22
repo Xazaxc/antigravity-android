@@ -146,6 +146,7 @@ public final class CoreInstaller {
         if (EnvInstaller.isInstalled(ctx)) {
             ShellBridgeInstaller.install(rm);
         }
+        DeviceProfileCollector.writeSnapshot(ctx);
     }
 
     private static void scheduleBackgroundHousekeeping(final RuntimeManager rm, final Context ctx) {

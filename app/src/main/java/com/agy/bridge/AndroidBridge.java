@@ -469,4 +469,16 @@ public final class AndroidBridge {
     public String getAdbPairingStatusJson() {
         return com.agy.adb.AdbPairingManager.getInstance(appContext).getStatusJson();
     }
+
+    @JavascriptInterface
+    public String getDeviceProfileJson() {
+        return com.agy.runtime.DeviceProfileCollector.collectJson(appContext);
+    }
+
+    @JavascriptInterface
+    public String refreshDeviceProfileAuth(String authToken) {
+        if (!isAuthorized(authToken)) return "{}";
+        com.agy.runtime.DeviceProfileCollector.writeSnapshot(appContext);
+        return com.agy.runtime.DeviceProfileCollector.collectJson(appContext);
+    }
 }
