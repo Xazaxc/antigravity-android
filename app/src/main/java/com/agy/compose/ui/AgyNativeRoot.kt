@@ -201,10 +201,16 @@ fun AgyRootScreen(
         }
     }
 
+    val rootBg = if (state.webView != null && state.activeTab == AgyScreenTab.WORKBENCH) {
+        Color.Transparent
+    } else {
+        glass.canvas
+    }
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(glass.canvas)
+            .background(rootBg)
     ) {
         val isWide = maxWidth >= 600.dp
         val isTabletLandscape = maxWidth >= 840.dp
@@ -225,32 +231,15 @@ fun AgyRootScreen(
 
         val viewportContent: @Composable (Modifier) -> Unit = { mod ->
             Box(modifier = mod) {
-                // Keep WebView full-screen and mounted underneath so active chat streams & live voice never disconnect.
-                // Mark INVISIBLE when viewing native tabs so hidden WebView cannot intercept taps or steal focus.
-                if (wv != null) {
-                    AndroidView(
-                        factory = {
-                            (wv.parent as? android.view.ViewGroup)?.removeView(wv)
-                            wv.isFocusable = true
-                            wv.isFocusableInTouchMode = true
-                            wv.requestFocus(View.FOCUS_DOWN)
-                            wv
-                        },
-                        update = { view ->
-                            val targetVis = if (isWorkbench) View.VISIBLE else View.INVISIBLE
-                            if (view.visibility != targetVis) {
-                                view.visibility = targetVis
-                            }
-                            if (isWorkbench) {
-                                view.isFocusable = true
-                                view.isFocusableInTouchMode = true
-                                if (!view.hasFocus()) {
-                                    view.requestFocus()
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
+                // WebView lives natively at index 0 of rootLayout (zero Compose AndroidView blank-page/IME bugs).
+                // Toggle native visibility when switching to/from Compose sub-screens.
+                LaunchedEffect(wv, isWorkbench) {
+                    if (wv != null) {
+                        val targetVis = if (isWorkbench) View.VISIBLE else View.INVISIBLE
+                        if (wv.visibility != targetVis) {
+                            wv.visibility = targetVis
+                        }
+                    }
                 }
 
                 // Native 100% Jetpack Compose Screens with click shield

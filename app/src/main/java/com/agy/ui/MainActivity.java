@@ -293,8 +293,14 @@ public class MainActivity extends ComponentActivity
         com.agy.ui.webview.WebViewLifecycle.resumeTimers(webViewHost.getWebView());
         com.agy.update.AppUpdateManager.getInstance(this).attachWebView(webViewHost.getWebView());
         com.agy.backup.BackupManager.getInstance(this).attachWebView(webViewHost.getWebView());
+        WebView wv = webViewHost.getWebView();
+        if (wv.getParent() instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) wv.getParent()).removeView(wv);
+        }
+        wv.setVisibility(View.VISIBLE);
+        rootLayout.addView(wv, 0, ViewParams.full());
         if (composeState != null) {
-            composeState.setWebView(webViewHost.getWebView());
+            composeState.setWebView(wv);
             composeState.setActiveTab(AgyScreenTab.WORKBENCH);
             composeState.setSplashVisible(true);
             composeState.setFatalError(null);
