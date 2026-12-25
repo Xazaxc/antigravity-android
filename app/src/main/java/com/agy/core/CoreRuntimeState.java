@@ -35,4 +35,11 @@ public final class CoreRuntimeState {
         long last = lastAgentActivityMs;
         return last > 0L && (now - last) < AGENT_ACTIVITY_LEASE_MS;
     }
+
+    /** Real-time core PID & Remote Control V2 state tracked directly from core log stream (zero disk polling). */
+    public static volatile int corePid = 0;
+    public static volatile boolean remoteTunnelConnected = false;
+    public static volatile boolean remoteTunnelConnecting = false;
+    public static volatile boolean remoteWebRtcActive = false;
+    public static volatile long lastRemotePeerActivityMs = 0L;
 }

@@ -21,8 +21,9 @@ public final class WebViewFactory {
         view.setFocusable(true);
         view.setFocusableInTouchMode(true);
         view.requestFocus(View.FOCUS_DOWN);
-        // Hardware layer: hand compositing to the GPU (manifest enables HW accel).
-        view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        // Leave layer type at NONE so Chromium manages its own hardware compositor
+        // tiles directly (manifest enables HW accel) without a duplicate Android HWUI FBO.
+        view.setLayerType(View.LAYER_TYPE_NONE, null);
         view.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         view.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
         view.setNestedScrollingEnabled(true);

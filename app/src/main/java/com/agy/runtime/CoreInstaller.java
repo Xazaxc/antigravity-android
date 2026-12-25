@@ -47,11 +47,11 @@ public final class CoreInstaller {
             Log.i(TAG, "extracting assets/runtime (first launch or runtime update)");
             try {
                 wipe(rm, runtimeDir);
-                AssetUnpacker.unpackTree(ctx.getAssets(), RuntimePaths.RUNTIME_ASSET, runtimeDir);
+                AssetUnpacker.unpackTree(ctx, RuntimePaths.RUNTIME_ASSET, runtimeDir);
             } catch (IOException e) {
                 throw new IllegalStateException(
                         "cannot unpack assets/runtime into " + runtimeDir
-                                + ": " + e.getMessage(), e);
+                                + ": " + AssetUnpacker.describeIoError(e, runtimeDir), e);
             }
             FileModeUtil.recursiveSetReadableExecutable(rm.getBinDir());
             FileModeUtil.recursiveSetReadableExecutable(rm.getLibDir());
@@ -66,12 +66,12 @@ public final class CoreInstaller {
         }
         if (!isWebExtracted(rm)) {
             try {
-                AssetUnpacker.unpackTree(ctx.getAssets(), RuntimePaths.WEB_ASSET, rm.getWebDir());
+                AssetUnpacker.unpackTree(ctx, RuntimePaths.WEB_ASSET, rm.getWebDir());
                 writeMarker(rm.getWebDir(), RuntimePaths.WEB_MARKER);
             } catch (IOException e) {
                 throw new IllegalStateException(
                         "cannot unpack assets/web into " + rm.getWebDir()
-                                + ": " + e.getMessage(), e);
+                                + ": " + AssetUnpacker.describeIoError(e, rm.getWebDir()), e);
             }
         }
         // Ensure rish_shizuku.dex is always read-only (Android 14-16 ART Safer DCL

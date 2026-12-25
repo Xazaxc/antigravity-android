@@ -37,6 +37,7 @@ public final class CoreServerService extends Service {
     private static final long POWER_CHECK_ACTIVE_MS = 30_000L;
     private static final long POWER_CHECK_BG_TIMEOUT_MAX_MS = 120_000L;
     private static final long POWER_CHECK_BG_IDLE_MS = 5 * 60_000L;
+    private static final long REMOTE_PEER_LEASE_MS = 180_000L;
 
     private static volatile CoreServerService runningInstance;
     private static int cachedDaemonPid = -1;
@@ -77,6 +78,18 @@ public final class CoreServerService extends Service {
         CoreServerService inst = runningInstance;
         if (inst != null) {
             inst.schedulePowerCheckNow();
+        }
+    }
+
+    /** Re-posts the ongoing foreground notification after language or Host Mode changes. */
+    public static void refreshNotification() {
+        CoreServerService inst = runningInstance;
+        if (inst != null) {
+            inst.powerHandler.post(() -> {
+                if (runningInstance == inst && CoreRuntimeState.serviceRunning) {
+                    ForegroundNotification.start(inst);
+                }
+            });
         }
     }
 
@@ -253,14 +266,18 @@ public final class CoreServerService extends Service {
         if (powerLoopActive) {
             powerHandler.postDelayed(powerTick, nextDelayMs);
         }
-        return PowerPrefs.isKeepAwakeAlways(this) ? START_STICKY : START_NOT_STICKY;
+        return (PowerPrefs.isKeepAwakeAlways(this)
+                || com.agy.host.HostModePrefs.isCompanionHostMode(this))
+                ? START_STICKY : START_NOT_STICKY;
     }
 
     @Override
     public void onTaskRemoved(Intent rootIntent) {
         super.onTaskRemoved(rootIntent);
         CoreRuntimeState.uiInForeground = false;
-        if (PowerPrefs.isStopOnSwipe(this) && !hasActiveBackgroundWork()) {
+        if (PowerPrefs.isStopOnSwipe(this)
+                && !com.agy.host.HostModePrefs.isCompanionHostMode(this)
+                && !hasActiveBackgroundWork()) {
             Log.i(TAG, "onTaskRemoved: idle and stopOnSwipe enabled -> stopping CoreServerService");
             CoreRuntimeState.intentionalStop = true;
             stopCleanly(false);
@@ -318,6 +335,8 @@ public final class CoreServerService extends Service {
             return POWER_CHECK_BG_IDLE_MS;
         }
         long now = System.currentTimeMillis();
+        boolean hostModeActive = com.agy.host.HostModePrefs.isCompanionHostMode(this)
+                && com.agy.host.HostModePrefs.isRemoteControlEnabled(this);
         boolean keepAwakeAlways = PowerPrefs.isKeepAwakeAlways(this);
         boolean inForeground = CoreRuntimeState.uiInForeground;
         boolean activeWork = hasActiveBackgroundWork(now);
@@ -339,7 +358,8 @@ public final class CoreServerService extends Service {
             CoreRuntimeState.wakeLockHeld = wakeLock.isHeld();
         }
 
-        if (keepAwakeAlways || inForeground || activeWork) {
+        // Never auto-stop CoreServerService on background idle timeout while Companion Host Mode is active.
+        if (keepAwakeAlways || hostModeActive || inForeground || activeWork) {
             idleSinceMs = 0L;
             // When keepAwakeAlways is on while idle in background, no need to poll every 30s.
             return (inForeground || activeWork) ? POWER_CHECK_ACTIVE_MS : POWER_CHECK_BG_IDLE_MS;
@@ -378,6 +398,12 @@ public final class CoreServerService extends Service {
         }
         if (CoreRuntimeState.isAgentRecentlyActive(now)) {
             return true;
+        }
+        if (CoreRuntimeState.remoteWebRtcActive) {
+            long lastPeer = CoreRuntimeState.lastRemotePeerActivityMs;
+            if (lastPeer <= 0L || (now - lastPeer) < REMOTE_PEER_LEASE_MS) {
+                return true;
+            }
         }
         return hasActiveAgyDaemonTasks(getFilesDir());
     }
