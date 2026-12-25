@@ -180,7 +180,14 @@ public class MainActivity extends ComponentActivity
         setContentView(rootLayout);
 
         boolean initialHost = HostModePrefs.isCompanionHostMode(this);
-        composeState = new AgyUiStateHolder(themeManager.mode(), initialHost);
+        composeState = new AgyUiStateHolder(
+                themeManager.mode(),
+                com.agy.i18n.AppLanguageManager.getMode(this),
+                initialHost);
+        composeState.setMicGranted(
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                        || checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                        == PackageManager.PERMISSION_GRANTED);
         androidx.compose.ui.platform.ComposeView composeRoot = AgyComposeHost.createRootView(
                 this,
                 composeState,
@@ -209,6 +216,40 @@ public class MainActivity extends ComponentActivity
                     @Override
                     public void onThemeModeChanged(int mode) {
                         refreshTheme();
+                    }
+
+                    @Override
+                    public void onLanguageModeChanged(String mode) {
+                        applyLanguageFromCompose(mode);
+                    }
+
+                    @Override
+                    public void onRequestMicPermission() {
+                        requestMicrophonePermissionNow();
+                    }
+
+                    @Override
+                    public void onOpenAppSystemSettings() {
+                        try {
+                            Intent intent = new Intent(
+                                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                            intent.setData(Uri.parse("package:" + getPackageName()));
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+
+                    @Override
+                    public void onExportBackup() {
+                        com.agy.backup.BackupManager.getInstance(MainActivity.this)
+                                .requestExport(MainActivity.this, true, true, true);
+                    }
+
+                    @Override
+                    public void onRestoreBackup() {
+                        com.agy.backup.BackupManager.getInstance(MainActivity.this)
+                                .requestRestore(MainActivity.this);
                     }
 
                     @Override
@@ -614,6 +655,7 @@ public class MainActivity extends ComponentActivity
                     .onActivityResumed(this, webViewHost.getWebView());
         }
         refreshTheme();
+        syncComposeStateFromBridge();
         syncForegroundNotificationIfPermitted();
         handler.postDelayed(this::requestStartupRuntimePermissionsIfNeeded, 700);
     }
@@ -664,6 +706,51 @@ public class MainActivity extends ComponentActivity
         }
     }
 
+    public void syncComposeStateFromBridge() {
+        handler.post(() -> {
+            if (isFinishing() || isDestroyed() || composeState == null) {
+                return;
+            }
+            if (themeManager != null) {
+                composeState.setThemeMode(themeManager.mode());
+            }
+            composeState.setLanguageMode(com.agy.i18n.AppLanguageManager.getMode(this));
+            boolean micOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                    || checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED;
+            composeState.setMicGranted(micOk);
+        });
+    }
+
+    private void applyLanguageFromCompose(String mode) {
+        com.agy.i18n.AppLanguageManager.setMode(this, mode);
+        String normalized = com.agy.i18n.AppLanguageManager.getMode(this);
+        String resolved = com.agy.i18n.AppLanguageManager.resolveLanguage(this);
+        if (composeState != null) {
+            composeState.setLanguageMode(normalized);
+        }
+        if (webViewHost != null && webViewHost.getWebView() != null) {
+            webViewHost.getWebView().evaluateJavascript(
+                    "window.__AG_LANG__=" + org.json.JSONObject.quote(normalized)
+                            + ";window.__AG_RESOLVED_LANG__=" + org.json.JSONObject.quote(resolved)
+                            + ";window.__agUiI18n&&window.__agUiI18n.setMode&&window.__agUiI18n.setMode("
+                            + org.json.JSONObject.quote(normalized) + ");",
+                    null);
+        }
+    }
+
+    public void requestMicrophonePermissionNow() {
+        handler.post(() -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_AUDIO_PERMISSION);
+            } else if (composeState != null) {
+                composeState.setMicGranted(true);
+            }
+        });
+    }
+
     private void refreshTheme() {
         ThemeRefresher.refresh(this, themeManager, rootLayout, splash, webViewHost);
         if (composeState != null && themeManager != null) {
@@ -671,8 +758,15 @@ public class MainActivity extends ComponentActivity
         }
         if (webViewHost != null && webViewHost.getWebView() != null) {
             String resolved = themeManager != null ? themeManager.getTheme() : "light";
+            String hostTheme = themeManager != null && themeManager.mode() == com.agy.theme.ThemeColors.MODE_DARK
+                    ? "dark"
+                    : (themeManager != null && themeManager.mode() == com.agy.theme.ThemeColors.MODE_LIGHT ? "light" : "system");
             webViewHost.getWebView().evaluateJavascript(
-                    "window.__AG_RESOLVED_THEME__='" + resolved + "'; window.__agOnSystemThemeChanged && window.__agOnSystemThemeChanged();", null);
+                    "window.__AG_HOST_THEME__='" + hostTheme + "';"
+                            + "window.__AG_RESOLVED_THEME__='" + resolved + "';"
+                            + "try{document.documentElement.setAttribute('data-lg-theme','" + resolved + "');}catch(e){}"
+                            + "window.__agOnSystemThemeChanged && window.__agOnSystemThemeChanged();",
+                    null);
         }
     }
 
@@ -870,13 +964,29 @@ public class MainActivity extends ComponentActivity
     }
 
     public void requestWebViewAudioPermission(android.webkit.PermissionRequest request) {
-        this.pendingWebPermissionRequest = request;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_AUDIO_PERMISSION);
-        } else if (request != null) {
-            request.grant(request.getResources());
-            this.pendingWebPermissionRequest = null;
-        }
+        handler.post(() -> {
+            this.pendingWebPermissionRequest = request;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                        == PackageManager.PERMISSION_GRANTED) {
+                    if (composeState != null) {
+                        composeState.setMicGranted(true);
+                    }
+                    if (request != null) {
+                        try {
+                            request.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    this.pendingWebPermissionRequest = null;
+                } else {
+                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_AUDIO_PERMISSION);
+                }
+            } else if (request != null) {
+                request.grant(request.getResources());
+                this.pendingWebPermissionRequest = null;
+            }
+        });
     }
 
     public void requestMicAccessFromJs(final String callbackId) {
@@ -919,6 +1029,9 @@ public class MainActivity extends ComponentActivity
                         == PackageManager.PERMISSION_GRANTED;
             } else if (grantResults != null && grantResults.length > 0) {
                 granted = grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            }
+            if (composeState != null) {
+                composeState.setMicGranted(granted);
             }
             android.webkit.PermissionRequest req = this.pendingWebPermissionRequest;
             this.pendingWebPermissionRequest = null;

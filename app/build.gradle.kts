@@ -133,7 +133,7 @@ android {
     }
 
     androidResources {
-        noCompress += listOf("gz", "xz", "tar", "zip", "pak", "bin", "so", "mp3", "dex")
+        noCompress += listOf("gz", "xz", "zip", "mp3")
     }
 
     packaging {
