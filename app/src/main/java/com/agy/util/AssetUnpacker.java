@@ -237,13 +237,25 @@ public final class AssetUnpacker {
         if (parent != null && !parent.exists() && !parent.mkdirs() && !parent.isDirectory()) {
             throw new IOException("cannot create " + parent);
         }
+        File tmp = new File(parent, dest.getName() + ".tmp." + android.os.Process.myPid());
         try (InputStream in = assets.open(assetPath);
-             OutputStream out = new FileOutputStream(dest)) {
+             OutputStream out = new FileOutputStream(tmp)) {
             IoUtil.pipe(in, out);
         } catch (IOException ioe) {
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
             throw new IOException("failed copying asset " + assetPath
                     + " (" + formatFreeSpace(dest) + "): "
                     + describeThrowable(ioe), ioe);
+        }
+        if (!tmp.renameTo(dest)) {
+            //noinspection ResultOfMethodCallIgnored
+            dest.delete();
+            if (!tmp.renameTo(dest)) {
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+                throw new IOException("failed replacing " + dest + " from " + assetPath);
+            }
         }
     }
 
