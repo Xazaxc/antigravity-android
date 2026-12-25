@@ -1,6 +1,6 @@
 package com.agy.ui;
 
-import android.app.Activity;
+import androidx.activity.ComponentActivity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -24,6 +24,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.agy.bridge.AndroidBridge;
+import com.agy.compose.ui.AgyComposeHost;
+import com.agy.compose.ui.AgyNativeCallbacks;
+import com.agy.compose.ui.AgyScreenTab;
+import com.agy.compose.ui.AgyUiStateHolder;
 import com.agy.core.CoreRuntimeState;
 import com.agy.core.CoreServiceLauncher;
 import com.agy.host.HostDashboardView;
@@ -47,7 +51,7 @@ import com.agy.util.ViewParams;
  * three-dot splash until the core UI has rendered, and wires theming/OAuth.
  * All logic lives in the helper classes; this only wires them and polls.
  */
-public class MainActivity extends Activity
+public class MainActivity extends ComponentActivity
         implements WebViewHost.Listener, AgyWebChromeClient.FileChooserCallback {
 
     private static final String TAG = "MainActivity";
@@ -76,6 +80,7 @@ public class MainActivity extends Activity
     private WebViewHost webViewHost;
     private SplashController splash;
     private HostDashboardView hostDashboardView;
+    private AgyUiStateHolder composeState;
     private FrameLayout rootLayout;
 
     private boolean appLoaded = false;
@@ -98,16 +103,18 @@ public class MainActivity extends Activity
     };
 
     private void watchCore() {
-        if (hostDashboardView != null) {
+        if (HostModePrefs.isCompanionHostMode(this) && webViewHost == null) {
             return;
         }
         String error = CoreRuntimeState.lastError;
         if (error != null) {
-            if (splash != null) {
+            if (composeState != null) {
                 if (CoreRuntimeState.restarting) {
-                    splash.showTransient(error);
+                    composeState.setTransientMessage(error);
+                    composeState.setFatalError(null);
                 } else {
-                    splash.showFatalError(error);
+                    composeState.setFatalError(error);
+                    composeState.setTransientMessage(null);
                 }
             }
             return;
@@ -117,17 +124,18 @@ public class MainActivity extends Activity
             if (!appLoaded || (loadedGeneration > 0 && generation != loadedGeneration)) {
                 appLoaded = true;
                 loadedGeneration = generation;
-                if (splash != null) {
-                    splash.clearFatal();
+                if (composeState != null) {
+                    composeState.setFatalError(null);
+                    composeState.setTransientMessage(null);
                     if (generation > 1) {
-                        splash.showLoading();
+                        composeState.setSplashVisible(true);
                     }
                 }
                 webViewHost.loadApp();
                 handler.postDelayed(new Runnable() {
                     @Override
                     public void run() {
-                        if (appLoaded && splash != null && !splash.isFatalShown()) {
+                        if (appLoaded && composeState != null && composeState.getFatalError() == null) {
                             Log.w(TAG, "watchdog: auto-dismissing splash after timeout");
                             dismissSplash();
                         }
@@ -141,9 +149,9 @@ public class MainActivity extends Activity
             splashDeadline = Math.max(splashDeadline, System.currentTimeMillis() + SPLASH_TIMEOUT_MS);
             return;
         }
-        if (CoreRuntimeState.serverUrl == null && splash != null && !splash.isFatalShown()
+        if (CoreRuntimeState.serverUrl == null && composeState != null && composeState.getFatalError() == null
                 && System.currentTimeMillis() > splashDeadline) {
-            splash.showFatalError("core did not start within " + (SPLASH_TIMEOUT_MS / 1000) + "s");
+            composeState.setFatalError("core did not start within " + (SPLASH_TIMEOUT_MS / 1000) + "s");
         }
     }
 
@@ -171,9 +179,53 @@ public class MainActivity extends Activity
         rootLayout.setBackgroundColor(themeManager.getBackgroundColor());
         setContentView(rootLayout);
 
-        if (HostModePrefs.isCompanionHostMode(this)) {
-            mountHostDashboardView();
-        } else {
+        boolean initialHost = HostModePrefs.isCompanionHostMode(this);
+        composeState = new AgyUiStateHolder(themeManager.mode(), initialHost);
+        androidx.compose.ui.platform.ComposeView composeRoot = AgyComposeHost.createRootView(
+                this,
+                composeState,
+                themeManager,
+                new AgyNativeCallbacks() {
+                    @Override
+                    public void onRetryCore() {
+                        retryCore();
+                    }
+
+                    @Override
+                    public void onExitHostMode() {
+                        exitCompanionHostMode();
+                    }
+
+                    @Override
+                    public void onEnterHostMode(String hostname) {
+                        enterCompanionHostMode(hostname);
+                    }
+
+                    @Override
+                    public void onStopEngine() {
+                        com.agy.core.CoreServerService.requestStopAndExit(MainActivity.this);
+                    }
+
+                    @Override
+                    public void onThemeModeChanged(int mode) {
+                        refreshTheme();
+                    }
+
+                    @Override
+                    public void onOpenOfficialApp() {
+                        try {
+                            Intent launch = getPackageManager()
+                                    .getLaunchIntentForPackage(HostModePrefs.OFFICIAL_ANDROID_APP_PKG);
+                            if (launch != null) {
+                                startActivity(launch);
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                });
+        rootLayout.addView(composeRoot, ViewParams.full());
+
+        if (!initialHost) {
             mountFullWebViewUi(true);
         }
 
@@ -185,8 +237,8 @@ public class MainActivity extends Activity
         requestStoragePermissions();
         startCoreService();
 
-        if (hostDashboardView == null) {
-            handler.postDelayed(pollServer, 30);
+        if (!initialHost) {
+            handler.postDelayed(pollServer, 25);
         }
         handleUpdateNotificationIntent(getIntent());
     }
@@ -200,45 +252,18 @@ public class MainActivity extends Activity
         com.agy.ui.webview.WebViewLifecycle.resumeTimers(webViewHost.getWebView());
         com.agy.update.AppUpdateManager.getInstance(this).attachWebView(webViewHost.getWebView());
         com.agy.backup.BackupManager.getInstance(this).attachWebView(webViewHost.getWebView());
-        rootLayout.addView(webViewHost.getWebView(), ViewParams.full());
-
-        splash = new SplashController(this, themeManager, rootLayout);
-        splash.setRetryListener(this::retryCore);
-        rootLayout.addView(splash.view(), ViewParams.full());
-        splash.loadInitial();
-        if (installExitAnim) {
-            splash.installExitAnimation(this);
+        if (composeState != null) {
+            composeState.setWebView(webViewHost.getWebView());
+            composeState.setActiveTab(AgyScreenTab.WORKBENCH);
+            composeState.setSplashVisible(true);
+            composeState.setFatalError(null);
+            composeState.setTransientMessage(null);
         }
-    }
-
-    private void mountHostDashboardView() {
-        if (hostDashboardView != null) {
-            return;
-        }
-        hostDashboardView = new HostDashboardView(this, themeManager, oauthManager,
-                new HostDashboardView.Callbacks() {
-                    @Override
-                    public void onSwitchToFullUi() {
-                        exitCompanionHostMode();
-                    }
-
-                    @Override
-                    public void onRetryCore() {
-                        retryCore();
-                    }
-
-                    @Override
-                    public void onStopEngine() {
-                        com.agy.core.CoreServerService.requestStopAndExit(MainActivity.this);
-                    }
-                });
-        rootLayout.addView(hostDashboardView, ViewParams.full());
-        hostDashboardView.startPolling();
     }
 
     /**
-     * Unloads and destroys both WebViews (freeing Chromium renderer & GPU tile memory)
-     * and switches immediately to the native Companion Host Mode dashboard.
+     * Unloads and destroys the Workbench WebView (freeing Chromium renderer & GPU tile memory)
+     * and switches immediately to the 100% Jetpack Compose Companion Host Dashboard.
      */
     public void enterCompanionHostMode(String optionalHostname) {
         handler.post(() -> {
@@ -251,33 +276,28 @@ public class MainActivity extends Activity
             loadedGeneration = -1;
 
             WebView wv = getWebView();
+            if (composeState != null) {
+                composeState.setWebView(null);
+                composeState.setSplashVisible(false);
+                composeState.setActiveTab(AgyScreenTab.HOST_DASHBOARD);
+            }
             com.agy.update.AppUpdateManager.getInstance(this).detachWebView(wv);
             com.agy.backup.BackupManager.getInstance(this).detachWebView(wv);
             destroyWebViewQuietly(wv);
             webViewHost = null;
-            if (splash != null) {
-                destroyWebViewQuietly(splash.view());
-                splash = null;
-            }
-            mountHostDashboardView();
             com.agy.core.CoreServerService.refreshNotification();
             com.agy.core.CoreServerService.notifyPowerStateChanged();
             System.gc();
         });
     }
 
-    /** Restores the full WebView workbench UI and disconnects Companion Host Mode cleanly. */
+    /** Restores the full WebView workbench UI inside Compose and exits Companion Host Mode cleanly. */
     public void exitCompanionHostMode() {
         handler.post(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
             HostModePrefs.setCompanionHostMode(this, false, true);
-            if (hostDashboardView != null) {
-                hostDashboardView.destroy();
-                rootLayout.removeView(hostDashboardView);
-                hostDashboardView = null;
-            }
             appLoaded = false;
             loadedGeneration = -1;
             splashDeadline = System.currentTimeMillis() + SPLASH_TIMEOUT_MS;
@@ -300,8 +320,8 @@ public class MainActivity extends Activity
 
     /** Keep the splash visible and replace it with a readable failure message. */
     public void showFatalError(String message) {
-        if (splash != null) {
-            splash.showFatalError(message);
+        if (composeState != null) {
+            composeState.setFatalError(message);
         }
     }
 
@@ -314,9 +334,10 @@ public class MainActivity extends Activity
                 || prevError.contains("manifest")
                 || prevError.contains("missing")
                 || prevError.contains("unpack"));
-        if (splash != null) {
-            splash.clearFatal();
-            splash.showLoading();
+        if (composeState != null) {
+            composeState.setFatalError(null);
+            composeState.setTransientMessage(null);
+            composeState.setSplashVisible(true);
         }
         appLoaded = false;
         loadedGeneration = -1;
@@ -368,9 +389,10 @@ public class MainActivity extends Activity
 
     /** Idempotent; called by AndroidBridge.onUiReady() on the main thread. */
     public void dismissSplash() {
-        if (splash != null) {
-            Log.i(TAG, "dismissSplash: fading out splashView (280ms)");
-            splash.dismiss();
+        if (composeState != null) {
+            Log.i(TAG, "dismissSplash: hiding Compose splash overlay");
+            composeState.setSplashVisible(false);
+            composeState.setTransientMessage(null);
         }
     }
 
@@ -388,12 +410,13 @@ public class MainActivity extends Activity
 
     /** Prepares the splash and deadline before BackupManager stops and restarts CoreServerService. */
     public void prepareForCoreRestart() {
-        if (splash != null) {
-            splash.clearFatal();
-            splash.showLoading();
+        if (composeState != null) {
+            composeState.setFatalError(null);
+            composeState.setTransientMessage(null);
+            composeState.setSplashVisible(true);
         }
         splashDeadline = System.currentTimeMillis() + 120_000L;
-        if (hostDashboardView == null) {
+        if (webViewHost != null) {
             handler.removeCallbacks(pollServer);
             handler.post(pollServer);
         }
@@ -481,6 +504,9 @@ public class MainActivity extends Activity
             androidBridge.setActivity(null);
         }
         WebView wv = getWebView();
+        if (composeState != null) {
+            composeState.setWebView(null);
+        }
         com.agy.update.AppUpdateManager.getInstance(this).detachWebView(wv);
         com.agy.backup.BackupManager.getInstance(this).detachWebView(wv);
         AppLifecycle.destroy(handler);
@@ -503,8 +529,9 @@ public class MainActivity extends Activity
             wv.stopLoading();
             wv.loadUrl("about:blank");
             wv.onPause();
-            if (rootLayout != null) {
-                rootLayout.removeView(wv);
+            android.view.ViewParent parent = wv.getParent();
+            if (parent instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) parent).removeView(wv);
             }
             wv.removeAllViews();
             wv.destroy();
@@ -568,18 +595,16 @@ public class MainActivity extends Activity
             Log.i(TAG, "onResume: CoreServerService is stopped; restarting core cleanly");
             appLoaded = false;
             loadedGeneration = -1;
-            if (splash != null) {
-                splash.clearFatal();
-                splash.showLoading();
+            if (composeState != null) {
+                composeState.setFatalError(null);
+                composeState.setSplashVisible(true);
             }
             splashDeadline = System.currentTimeMillis() + SPLASH_TIMEOUT_MS;
             startCoreService();
         } else {
             com.agy.core.CoreServerService.notifyPowerStateChanged();
         }
-        if (hostDashboardView != null) {
-            hostDashboardView.startPolling();
-        } else {
+        if (webViewHost != null) {
             handler.removeCallbacks(pollServer);
             handler.post(pollServer);
         }
@@ -641,8 +666,8 @@ public class MainActivity extends Activity
 
     private void refreshTheme() {
         ThemeRefresher.refresh(this, themeManager, rootLayout, splash, webViewHost);
-        if (hostDashboardView != null) {
-            hostDashboardView.refreshThemeAndLanguage();
+        if (composeState != null && themeManager != null) {
+            composeState.setThemeMode(themeManager.mode());
         }
         if (webViewHost != null && webViewHost.getWebView() != null) {
             String resolved = themeManager != null ? themeManager.getTheme() : "light";
@@ -652,7 +677,12 @@ public class MainActivity extends Activity
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (composeState != null && composeState.getActiveTab() != AgyScreenTab.WORKBENCH && webViewHost != null) {
+            composeState.setActiveTab(AgyScreenTab.WORKBENCH);
+            return;
+        }
         if (!BackNavigator.handle(webViewHost != null ? webViewHost.getWebView() : null)) {
             super.onBackPressed();
         }

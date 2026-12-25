@@ -49,3 +49,11 @@ tools/uber-apk-signer.jar
 # Scratch temporary work
 scratch/
 env/rust/agy-box/target/
+
+# Gradle & Android Studio
+.gradle/
+.gradle-build/
+app/build/
+app/staged-assets/
+local.properties
+keystore.properties
