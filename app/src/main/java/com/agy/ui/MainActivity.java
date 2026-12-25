@@ -88,6 +88,16 @@ public class MainActivity extends Activity
      * Runs for the whole activity life: it drives the splash, loads the app on
      * ready, and keeps watching for a post-ready core death.
      */
+    private final Runnable splashWatchdog = new Runnable() {
+        @Override
+        public void run() {
+            if (appLoaded && splash != null && !splash.isFatalShown()) {
+                Log.w(TAG, "watchdog: auto-dismissing splash after timeout");
+                dismissSplash();
+            }
+        }
+    };
+
     private final Runnable pollServer = new Runnable() {
         @Override
         public void run() {
@@ -124,15 +134,8 @@ public class MainActivity extends Activity
                     }
                 }
                 webViewHost.loadApp();
-                handler.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (appLoaded && splash != null && !splash.isFatalShown()) {
-                            Log.w(TAG, "watchdog: auto-dismissing splash after timeout");
-                            dismissSplash();
-                        }
-                    }
-                }, 10000);
+                handler.removeCallbacks(splashWatchdog);
+                handler.postDelayed(splashWatchdog, 10000);
             }
             return;
         }
@@ -368,6 +371,7 @@ public class MainActivity extends Activity
 
     /** Idempotent; called by AndroidBridge.onUiReady() on the main thread. */
     public void dismissSplash() {
+        handler.removeCallbacks(splashWatchdog);
         if (splash != null) {
             Log.i(TAG, "dismissSplash: fading out splashView (280ms)");
             splash.dismiss();

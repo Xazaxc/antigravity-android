@@ -139,22 +139,36 @@ public final class AssetUnpacker {
                 }
                 long expectedSize = entry.getSize();
                 long written = 0L;
+                File tmpTarget = new File(parent, target.getName() + ".tmp." + android.os.Process.myPid());
                 try (InputStream in = zipFile.getInputStream(entry);
-                     OutputStream out = new FileOutputStream(target)) {
+                     OutputStream out = new FileOutputStream(tmpTarget)) {
                     int read;
                     while ((read = in.read(buffer)) > 0) {
                         out.write(buffer, 0, read);
                         written += read;
                     }
                 } catch (IOException ioe) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tmpTarget.delete();
                     throw new IOException("failed unpacking " + entryName
                             + " (" + written + "/" + expectedSize + " bytes, "
                             + formatFreeSpace(destDir) + "): "
                             + describeThrowable(ioe), ioe);
                 }
                 if (expectedSize >= 0L && written != expectedSize) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tmpTarget.delete();
                     throw new IOException("incomplete unpack for " + entryName
                             + " (wrote " + written + " of " + expectedSize + " bytes)");
+                }
+                if (!tmpTarget.renameTo(target)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    target.delete();
+                    if (!tmpTarget.renameTo(target)) {
+                        //noinspection ResultOfMethodCallIgnored
+                        tmpTarget.delete();
+                        throw new IOException("failed replacing " + target + " from " + entryName);
+                    }
                 }
                 count++;
             }
