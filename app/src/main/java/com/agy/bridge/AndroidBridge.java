@@ -120,23 +120,13 @@ public final class AndroidBridge {
     @JavascriptInterface
     public boolean setTheme(String authToken, String mode) {
         if (!isAuthorized(authToken)) return false;
-        boolean ok = themeBridge.setTheme(mode);
-        MainActivity act = MainActivity.activeActivity;
-        if (ok && act != null) {
-            act.syncComposeStateFromBridge();
-        }
-        return ok;
+        return themeBridge.setTheme(mode);
     }
 
     @JavascriptInterface
     public boolean setThemeByUser(String authToken, final String mode) {
         if (!isAuthorized(authToken)) return false;
-        boolean ok = themeBridge.setThemeByUser(mode);
-        MainActivity act = MainActivity.activeActivity;
-        if (ok && act != null) {
-            act.syncComposeStateFromBridge();
-        }
-        return ok;
+        return themeBridge.setThemeByUser(mode);
     }
 
     @JavascriptInterface
@@ -409,12 +399,7 @@ public final class AndroidBridge {
     @JavascriptInterface
     public boolean setAppLanguageAuth(String authToken, String mode) {
         if (!isAuthorized(authToken)) return false;
-        boolean ok = com.agy.i18n.AppLanguageManager.setMode(appContext, mode);
-        MainActivity act = MainActivity.activeActivity;
-        if (ok && act != null) {
-            act.syncComposeStateFromBridge();
-        }
-        return ok;
+        return com.agy.i18n.AppLanguageManager.setMode(appContext, mode);
     }
 
     @JavascriptInterface

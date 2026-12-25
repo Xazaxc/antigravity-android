@@ -12,9 +12,7 @@ on:
       - 'patches/**'
       - 'plugins/**'
       - 'env/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
+      - 'build.sh'
       - '.github/workflows/build-release.yml'
   workflow_dispatch:
 
@@ -30,25 +28,19 @@ jobs:
         with:
           lfs: true
 
-      - name: Set up JDK 21
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
-      - name: Set up Gradle 8.13
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.13'
-
-      - name: Configure Android SDK (compileSdk 36 & build-tools 36.0.0)
+      - name: Configure Android Build Tools
         run: |
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
-          echo "$SDK_ROOT/build-tools/36.0.0" >> "$GITHUB_PATH"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          BUILD_TOOLS_DIR=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/"* | sort -V | tail -n 1)
+          echo "Using Android build-tools: $BUILD_TOOLS_DIR"
+          echo "$BUILD_TOOLS_DIR" >> "$GITHUB_PATH"
           sudo apt-get update -qq
-          sudo apt-get install -y -qq zip unzip file
+          sudo apt-get install -y -qq aapt zip unzip file
 
       - name: Configure Signing Keystore
         env:
@@ -59,7 +51,13 @@ jobs:
         run: |
           if [ -n "$AGY_KEYSTORE_BASE64" ]; then
             echo "$AGY_KEYSTORE_BASE64" | base64 -d > /tmp/release.p12
-            echo "AGY_KEYSTORE_PATH=/tmp/release.p12" >> "$GITHUB_ENV"
+            cat > /tmp/signing.env <<EOF
+          KEYSTORE=/tmp/release.p12
+          KEY_ALIAS=${AGY_KEY_ALIAS}
+          KEY_PASS=${AGY_KEY_PASS}
+          STORE_PASS=${AGY_STORE_PASS}
+          EOF
+            echo "SIGNING_ENV=/tmp/signing.env" >> "$GITHUB_ENV"
           else
             echo "::warning::AGY_KEYSTORE_BASE64 not set; falling back to debug keystore"
           fi
@@ -87,33 +85,20 @@ jobs:
           cp -fL "$SRC_USR/bin/adb" env/overlay/bin/adb
           chmod 0755 env/overlay/bin/adb
           find "$SRC_USR/lib" -maxdepth 1 \( -name '*.so' -o -name '*.so.*' \) -exec cp -fL {} env/overlay/lib/ \;
+          ls -lh env/overlay/bin/adb
+          du -sh env/overlay/lib/
 
-      - name: Stage Runtime, Web & Env Assets
+      - name: Build APK
         run: |
-          chmod +x build/tools/stage_assets.sh web/build.sh
-          bash build/tools/stage_assets.sh
-
-      - name: Build Full Native Release APK (Single Sequential assembleRelease)
-        env:
-          AGY_KEY_ALIAS: ${{ secrets.AGY_KEY_ALIAS }}
-          AGY_KEY_PASS: ${{ secrets.AGY_KEY_PASS }}
-          AGY_STORE_PASS: ${{ secrets.AGY_STORE_PASS }}
-        run: |
-          gradle assembleRelease --no-daemon --max-workers=1
-          mkdir -p dist
-          cp -f app/build/outputs/apk/release/app-release.apk dist/antigravity.apk
-          ls -lh dist/antigravity.apk
-
-      - name: Verify APK v2 Signature (apksigner)
-        run: |
-          apksigner verify --min-sdk-version 24 --verbose --print-certs dist/antigravity.apk | tee /tmp/apksigner.out
-          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/apksigner.out
+          chmod +x build.sh web/build.sh
+          ./build.sh
+          ls -lh dist/
 
       - name: Read Version Metadata
         id: meta
         run: |
-          VER=$(grep -oP '^CORE_VERSION=\K.+' config/app.env | tr -d '\r')
-          CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts)
+          VER=$(grep -oP 'android:versionName="\K[^"]+' app/src/main/AndroidManifest.xml)
+          CODE=$(grep -oP 'android:versionCode="\K[^"]+' app/src/main/AndroidManifest.xml)
           TAG="v${VER}"
           echo "version=${VER}" >> "$GITHUB_OUTPUT"
           echo "code=${CODE}" >> "$GITHUB_OUTPUT"
@@ -123,9 +108,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: "Antigravity Android ${{ steps.meta.outputs.version }} Full Native Compose (build #${{ github.run_number }})"
+          name: "Antigravity Android ${{ steps.meta.outputs.version }} (build #${{ github.run_number }})"
           body: |
-            Full Native Kotlin + Jetpack Compose + Material 3 + Coil + OkHttp release build (JDK 21, Gradle 8.13, Android SDK build-tools 36.0.0, v2 verified).
-            Upstream Antigravity v${{ steps.meta.outputs.version }} (versionCode `${{ steps.meta.outputs.code }}`) with Apple HIG Liquid Glass (OLED Dark & Light), Companion Host Mode, Deep Device Inspector, Built-in Wireless ADB, `allowBackup="false"`, and `setSupportMultipleWindows(false)`.
+            Automated custom build from `Xazaxc/antigravity-android` (versionCode `${{ steps.meta.outputs.code }}`).
+            Includes mobile UI polish & personal signing key.
           files: |
             dist/antigravity.apk
