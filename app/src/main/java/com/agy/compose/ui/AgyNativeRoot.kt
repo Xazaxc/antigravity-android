@@ -205,13 +205,12 @@ fun AgyRootScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(glass.canvas)
-            .windowInsetsPadding(WindowInsets.displayCutout)
     ) {
         val isWide = maxWidth >= 600.dp
         val isTabletLandscape = maxWidth >= 840.dp
         val wv = state.webView
         val isWorkbench = wv != null && state.activeTab == AgyScreenTab.WORKBENCH
-        val showChrome = !isWorkbench || !state.chromeCollapsed
+        val showChrome = !isWorkbench
 
         val selectTab: (AgyScreenTab) -> Unit = { tab ->
             if (tab == AgyScreenTab.WORKBENCH && wv == null) {
@@ -226,7 +225,7 @@ fun AgyRootScreen(
 
         val viewportContent: @Composable (Modifier) -> Unit = { mod ->
             Box(modifier = mod) {
-                // Keep WebView mounted underneath so active chat streams & live voice never disconnect.
+                // Keep WebView full-screen and mounted underneath so active chat streams & live voice never disconnect.
                 // Mark INVISIBLE when viewing native tabs so hidden WebView cannot intercept taps or steal focus.
                 if (wv != null) {
                     AndroidView(
@@ -242,61 +241,6 @@ fun AgyRootScreen(
                         },
                         modifier = Modifier.fillMaxSize()
                     )
-                }
-
-                // Collapsed Focus-Mode micro handle: parked at TopCenter (phone) or CenterStart (wide)
-                // so it NEVER overlaps Workbench left menu or right action/3-dots buttons.
-                if (isWorkbench && state.chromeCollapsed) {
-                    if (isWide) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.CenterStart)
-                                .padding(start = 4.dp)
-                                .clip(RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp, topStart = 6.dp, bottomStart = 6.dp))
-                                .background(glass.glassSurfaceElevated)
-                                .border(0.75.dp, glass.glassBorder, RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp, topStart = 6.dp, bottomStart = 6.dp))
-                                .clickable { state.chromeCollapsed = false }
-                                .padding(vertical = 12.dp, horizontal = 3.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.ChevronRight,
-                                contentDescription = tr(isId, "Tampilkan bilah navigasi", "Show navigation rail"),
-                                tint = glass.accent,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 2.dp)
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(glass.glassSurfaceElevated)
-                                .border(0.75.dp, glass.glassBorder, RoundedCornerShape(999.dp))
-                                .clickable { state.chromeCollapsed = false }
-                                .padding(horizontal = 12.dp, vertical = 2.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                LiquidGlassStatusDot(
-                                    color = when {
-                                        adbConnected -> glass.success
-                                        coreReady -> glass.accent
-                                        else -> glass.warning
-                                    },
-                                    size = 6.dp
-                                )
-                                Icon(
-                                    imageVector = Icons.Rounded.KeyboardArrowDown,
-                                    contentDescription = tr(isId, "Tampilkan bilah atas", "Show top bar"),
-                                    tint = glass.secondaryText,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                        }
-                    }
                 }
 
                 // Native 100% Jetpack Compose Screens with click shield
@@ -341,7 +285,7 @@ fun AgyRootScreen(
         }
 
         if (isWide) {
-            // Phone Landscape & Tablet Landscape: Adaptive Left Liquid Glass Rail + Main Viewport
+            // Wide screens: show left rail only on native sub-screens so Workbench stays 100% original full-screen chat
             Row(modifier = Modifier.fillMaxSize()) {
                 AnimatedVisibility(
                     visible = showChrome,
@@ -353,7 +297,7 @@ fun AgyRootScreen(
                         hasWorkbench = wv != null,
                         coreReady = coreReady,
                         adbConnected = adbConnected,
-                        canCollapse = isWorkbench,
+                        canCollapse = false,
                         isId = isId,
                         onSelect = selectTab,
                         onCollapse = { state.chromeCollapsed = true }
@@ -362,7 +306,7 @@ fun AgyRootScreen(
                 viewportContent(Modifier.weight(1f).fillMaxHeight())
             }
         } else {
-            // Phone Portrait: Zero-Overlap Slim Apple HIG Liquid Glass Top Bar + Main Viewport
+            // Phone Portrait: 100% full-screen familiar chat in Workbench; top bar only on native sub-screens
             Column(modifier = Modifier.fillMaxSize()) {
                 AnimatedVisibility(
                     visible = showChrome,
@@ -374,7 +318,7 @@ fun AgyRootScreen(
                         hasWorkbench = wv != null,
                         coreReady = coreReady,
                         adbConnected = adbConnected,
-                        canCollapse = isWorkbench,
+                        canCollapse = false,
                         isId = isId,
                         onSelect = selectTab,
                         onCollapse = { state.chromeCollapsed = true }
