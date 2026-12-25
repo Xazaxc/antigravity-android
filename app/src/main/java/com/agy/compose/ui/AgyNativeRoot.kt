@@ -231,12 +231,22 @@ fun AgyRootScreen(
                     AndroidView(
                         factory = {
                             (wv.parent as? android.view.ViewGroup)?.removeView(wv)
+                            wv.isFocusable = true
+                            wv.isFocusableInTouchMode = true
+                            wv.requestFocus(View.FOCUS_DOWN)
                             wv
                         },
                         update = { view ->
                             val targetVis = if (isWorkbench) View.VISIBLE else View.INVISIBLE
                             if (view.visibility != targetVis) {
                                 view.visibility = targetVis
+                            }
+                            if (isWorkbench) {
+                                view.isFocusable = true
+                                view.isFocusableInTouchMode = true
+                                if (!view.hasFocus()) {
+                                    view.requestFocus()
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxSize()
