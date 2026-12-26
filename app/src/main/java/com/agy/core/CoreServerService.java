@@ -52,6 +52,7 @@ public final class CoreServerService extends Service {
     private OpenUrlWatcher openUrlWatcher;
     private CoreProcessSupervisor supervisor;
     private UsbOtgBridgeServer usbOtgBridge;
+    private BackgroundTaskNotifier backgroundTaskNotifier;
 
     private final Handler powerHandler = new Handler(Looper.getMainLooper());
     private long idleSinceMs = 0L;
@@ -205,6 +206,8 @@ public final class CoreServerService extends Service {
         supervisor = new CoreProcessSupervisor(this, runtime, openUrlWatcher);
         supervisor.start();
 
+        backgroundTaskNotifier = new BackgroundTaskNotifier(this);
+
         powerHandler.postDelayed(
                 () -> new ShizukuBridge(this).applyBackgroundSurvivabilityTweaksAsync(),
                 2500L);
@@ -227,6 +230,10 @@ public final class CoreServerService extends Service {
         CoreRuntimeState.serviceRunning = false;
 
         // Intentional stop: the watchdog must not treat the exit as a crash.
+        if (backgroundTaskNotifier != null) {
+            backgroundTaskNotifier.shutdown();
+            backgroundTaskNotifier = null;
+        }
         if (supervisor != null) {
             supervisor.stop();
         }
@@ -339,6 +346,9 @@ public final class CoreServerService extends Service {
                 && com.agy.host.HostModePrefs.isRemoteControlEnabled(this);
         boolean keepAwakeAlways = PowerPrefs.isKeepAwakeAlways(this);
         boolean inForeground = CoreRuntimeState.uiInForeground;
+        if (backgroundTaskNotifier != null) {
+            backgroundTaskNotifier.onStateChanged();
+        }
         boolean activeWork = hasActiveBackgroundWork(now);
         boolean needWakeLock = keepAwakeAlways || inForeground || activeWork;
 

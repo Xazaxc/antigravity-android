@@ -29,13 +29,13 @@ html[data-agy-vp="xs"] {
 /* Keep Antigravity's native --text-xs/--text-sm/--text-base dynamic so Settings -> Font size works live */
 
 /* =========================================================================
- * 1. Top Mobile Title Bar & Breadcrumb / Page Titles
+ * 1. Top Mobile Title Bar & Breadcrumb / Page Titles (Precision + Emphasis)
  * ========================================================================= */
 [data-testid="mobile-title-bar"] {
-  min-height: calc(52px + env(safe-area-inset-top)) !important;
+  min-height: calc(50px + env(safe-area-inset-top)) !important;
   height: auto !important;
-  padding-top: max(env(safe-area-inset-top), 4px) !important;
-  padding-bottom: 4px !important;
+  padding-top: max(env(safe-area-inset-top), 5px) !important;
+  padding-bottom: 5px !important;
   padding-left: 10px !important;
   padding-right: 10px !important;
   gap: 8px !important;
@@ -58,7 +58,7 @@ html[data-agy-vp="xs"] {
 }
 
 [data-testid="mobile-title-bar"] > div:last-child {
-  gap: 4px !important;
+  gap: 6px !important;
   flex: 0 0 auto !important;
   width: auto !important;
   margin-left: auto !important;
@@ -70,12 +70,16 @@ html[data-agy-vp="xs"] {
 [data-testid="mobile-search-conversations"],
 [data-testid="mobile-open-settings"],
 [data-testid="mobile-reload-app"],
-[data-testid="mobile-toggle-aux-sidebar"] {
-  flex: 0 0 40px !important;
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
-  height: 40px !important;
+[data-testid="mobile-toggle-aux-sidebar"],
+[data-testid="mobile-back-to-home"],
+[data-testid="titlebar-custom-back-button"] {
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
   padding: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -90,17 +94,19 @@ html[data-agy-vp="xs"] {
 [data-testid="mobile-back-stack-header"] {
   min-width: 0 !important;
   flex: 1 1 auto !important;
-  gap: 8px !important;
+  gap: 6px !important;
   padding-left: 2px !important;
   padding-right: 4px !important;
+  display: flex !important;
+  align-items: center !important;
 }
 
 [data-testid="mobile-back-stack-title"],
 [data-testid="mobile-plugin-view-title"] {
-  font-size: var(--agy-title-size) !important;
-  font-weight: 650 !important;
-  line-height: 1.28 !important;
-  letter-spacing: -0.01em !important;
+  font-size: 1.02rem !important;
+  font-weight: 700 !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.02em !important;
   color: var(--foreground) !important;
   min-width: 0 !important;
   overflow: hidden !important;
@@ -109,36 +115,57 @@ html[data-agy-vp="xs"] {
 }
 
 [data-testid="mobile-back-stack-eyebrow"] {
-  font-size: var(--agy-subtext-size) !important;
-  line-height: 1.2 !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.015em !important;
+  line-height: 1.18 !important;
+  color: var(--muted-foreground) !important;
+  opacity: 0.94 !important;
+}
+
+[data-testid="mobile-deployment-name"] {
+  font-size: 0.72rem !important;
+  font-weight: 650 !important;
+  padding: 2px 8px !important;
+  border-radius: 9999px !important;
 }
 
 [data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] {
   min-width: 0 !important;
   flex: 1 1 auto !important;
-  font-size: var(--agy-title-size) !important;
-  font-weight: 600 !important;
+  font-size: 1.0rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.018em !important;
   color: var(--foreground) !important;
 }
 
 [data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] ol {
   min-width: 0 !important;
   width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
 }
 
 [data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] li {
   min-width: 0 !important;
   font-size: inherit !important;
+  display: inline-flex !important;
+  align-items: center !important;
 }
 
 [data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] button,
 [data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] span,
 [data-testid="mobile-title-bar"] nav[aria-label="Breadcrumb"] a {
-  font-size: var(--agy-title-size) !important;
-  line-height: 1.28 !important;
+  font-size: 1.0rem !important;
+  font-weight: 700 !important;
+  line-height: 1.24 !important;
   height: auto !important;
-  min-height: 30px !important;
+  min-height: 28px !important;
   min-width: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* =========================================================================
@@ -478,7 +505,7 @@ html[data-agy-vp="xs"] {
 }
 
 /* =========================================================================
- * 3. Bottom Chat Composer Toolbar & General Mobile Anti-Overlap Guards
+ * 3. Pixel-Precise Chat Composer (Uniform 34px Control Rail) & Typography
  * ========================================================================= */
 html[data-agy-vp="xs"] [data-testid="agent-input-box"],
 html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
@@ -486,39 +513,168 @@ html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
   box-sizing: border-box !important;
 }
 
-@media (max-width: 540px) {
-  [data-testid="agent-input-box"] .flex.items-center.justify-between {
-    flex-wrap: nowrap !important;
-    row-gap: 6px !important;
-    column-gap: 6px !important;
-  }
-
-  [data-testid="agent-input-box"] .agy-composer-footer > div:first-child {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    gap: 6px !important;
-  }
-
-  [data-testid="agent-input-box"] .agy-composer-footer > div:last-child,
-  [data-testid="agent-input-box"] .agy-composer-footer > div:last-child > div:last-child {
-    gap: 6px !important;
-  }
-
-  [data-testid="agent-input-box"] .agy-composer-footer [data-testid="input-cancel-button"] {
-    margin-left: 0 !important;
-  }
-
-  [data-testid="model-selector-trigger"] {
-    max-width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  [data-testid="permissions-selector-trigger"] {
-    max-width: 140px !important;
-  }
+[data-testid="agent-input-box"] .surface-composer > .surface-composer-card {
+  padding: 9px 11px 7px !important;
+  border-radius: 20px !important;
 }
 
-[data-testid="agent-message-bubble"],
+[data-testid="agent-input-box"] .agy-composer-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  padding: 4px 1px 1px !important;
+  min-height: 36px !important;
+}
+
+[data-testid="agent-input-box"] .agy-composer-footer > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  gap: 6px !important;
+}
+
+[data-testid="agent-input-box"] .agy-composer-footer > div:last-child {
+  display: flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  gap: 6px !important;
+}
+
+/* Uniform 34x34 circular geometry for ALL composer icon buttons (+, mic, send, stop) */
+[data-testid="agent-input-box"] .agy-composer-footer [data-testid="chat-composer-attach"],
+[data-testid="agent-input-box"] .agy-composer-footer [data-testid="chat-composer-attach-wrapper"] button,
+[data-testid="agent-input-box"] .agy-composer-footer [data-testid="chat-composer-mic"],
+[data-testid="agent-input-box"] .agy-composer-footer .agy-send-button:not([data-testid="chat-composer-split-send"] .agy-send-button),
+[data-testid="agent-input-box"] .agy-composer-footer .agy-stop-button,
+[data-testid="agent-input-box"] .agy-composer-footer [data-testid="input-cancel-button"],
+[data-testid="agent-input-box"] .agy-composer-footer [data-testid="chat-composer-dictation-finalizing"] {
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+/* Crisp centered red stop square inside the 34x34 stop circle */
+[data-testid="agent-input-box"] .agy-stop-button > span[aria-hidden="true"] {
+  width: 11px !important;
+  height: 11px !important;
+  border-radius: 2.5px !important;
+  background-color: #ef4444 !important;
+}
+
+/* Uniform 34px height for split-send, model selector, permissions pill, and live voice pill */
+[data-testid="agent-input-box"] [data-testid="chat-composer-split-send"] {
+  height: 34px !important;
+  min-height: 34px !important;
+  border-radius: 9999px !important;
+  align-items: center !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="chat-composer-split-send"] .agy-send-button {
+  height: 34px !important;
+  width: 32px !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="model-selector-trigger"],
+[data-testid="agent-input-box"] [data-testid="permissions-selector-trigger"] {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 10px !important;
+  gap: 5px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1 !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="model-selector-trigger"] {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  font-size: 0.81rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="permissions-selector-trigger"] {
+  max-width: 136px !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="voice-live-pill"] {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 3px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="voice-live-pill"] button {
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="voice-live-pill"] button:not([data-testid="voice-speed-button"]) {
+  width: 28px !important;
+  padding: 0 !important;
+}
+
+/* Bottom workspace/project & telemetry info row aligned cleanly under composer */
+[data-testid="input-box-bottom-toolbar"] {
+  padding: 4px 8px 2px !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+[data-testid="input-box-bottom-toolbar"] [data-testid="project-selector-trigger"] {
+  font-size: 0.8rem !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em !important;
+  padding: 3px 8px !important;
+  min-height: 28px !important;
+}
+
+.agy-scroll-bottom {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  bottom: 14px !important;
+}
+
+/* =========================================================================
+ * 3b. Chat Conversation Precision, Stronger Titles & Information Hierarchy
+ * ========================================================================= */
+[data-testid="agent-message-bubble"] {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  border-radius: 18px !important;
+  padding: 10px 14px !important;
+  line-height: 1.48 !important;
+  border: 0.5px solid var(--border) !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+
 [data-testid="agent-response"],
 [data-testid="artifact-card"] {
   max-width: 100% !important;
@@ -527,10 +683,83 @@ html[data-agy-vp="sm"] [data-testid="agent-input-box"] {
   word-break: normal !important;
 }
 
+[data-testid="agent-response"] {
+  line-height: 1.56 !important;
+}
+
+/* Emphasize Headings & Section Titles inside Chat Responses */
+[data-testid="agent-response"] h1 {
+  font-size: 1.2rem !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.022em !important;
+  line-height: 1.28 !important;
+  color: var(--foreground) !important;
+  margin-top: 1.1em !important;
+  margin-bottom: 0.45em !important;
+}
+
+[data-testid="agent-response"] h2 {
+  font-size: 1.07rem !important;
+  font-weight: 720 !important;
+  letter-spacing: -0.018em !important;
+  line-height: 1.3 !important;
+  color: var(--foreground) !important;
+  margin-top: 1.05em !important;
+  margin-bottom: 0.42em !important;
+  padding-bottom: 0.22em !important;
+  border-bottom: 0.5px solid var(--border) !important;
+}
+
+[data-testid="agent-response"] h3 {
+  font-size: 0.97rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.012em !important;
+  line-height: 1.34 !important;
+  color: var(--foreground) !important;
+  margin-top: 0.9em !important;
+  margin-bottom: 0.35em !important;
+}
+
+[data-testid="agent-response"] h4 {
+  font-size: 0.9rem !important;
+  font-weight: 680 !important;
+  color: var(--foreground) !important;
+  margin-top: 0.75em !important;
+  margin-bottom: 0.25em !important;
+}
+
+/* Emphasize Key Info (bold labels, inline code, cards, callouts, lists) */
+[data-testid="agent-response"] strong,
+[data-testid="agent-response"] b {
+  font-weight: 680 !important;
+  color: var(--foreground) !important;
+}
+
+[data-testid="agent-response"] :not(pre) > code {
+  padding: 1px 5px !important;
+  border-radius: 6px !important;
+  font-size: 0.86em !important;
+  font-weight: 550 !important;
+  border: 0.5px solid var(--border) !important;
+}
+
+[data-testid="agent-response"] .agy-callout,
+[data-testid="agent-response"] .agy-card,
+[data-testid="artifact-card"] {
+  border-radius: 16px !important;
+  border: 0.75px solid var(--border) !important;
+}
+
 [data-testid="agent-response"] pre,
 [data-testid="agent-response"] table {
   max-width: 100% !important;
   overflow-x: auto !important;
+  border-radius: 12px !important;
+}
+
+[data-testid="agent-response"] th {
+  font-weight: 700 !important;
+  color: var(--foreground) !important;
 }
 
 [data-testid="model-selector-panel"],

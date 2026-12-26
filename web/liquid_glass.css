@@ -76,10 +76,10 @@ body.theme-light {
 /* =========================================================================
  * 2. Liquid Glass Buttons ONLY (thin, clear, uniform geometry)
  * ========================================================================= */
-[data-testid="mobile-title-bar"] button:not(:has([data-testid="mobile-back-stack-title"])),
+[data-testid="mobile-title-bar"] button:not(:has([data-testid="mobile-back-stack-title"])):not(nav button):not([data-testid="mobile-back-stack-header"] button),
 [data-testid="model-selector-trigger"],
 [data-testid="permissions-selector-trigger"],
-[data-testid="agent-input-box"] button:not(.bg-primary):not(.bg-red-500):not(.bg-red-600),
+[data-testid="agent-input-box"] .agy-composer-footer button:not(.bg-primary):not(.bg-red-500):not(.bg-red-600):not([data-testid="chat-composer-split-send"] button):not([data-testid="voice-live-pill"] button),
 .agy-scroll-bottom {
   background-color: var(--lg-btn-fill) !important;
   background-image: var(--lg-btn-sheen) !important;
@@ -106,16 +106,16 @@ body.theme-light {
     background-color 140ms ease !important;
 }
 
-/* Uniform 40x40 circular geometry for ALL mobile header icon buttons (back, menu, overview, sidebar, search, settings, reload) */
-[data-testid="mobile-title-bar"] button:not(:has([data-testid="mobile-back-stack-title"])):not(nav button) {
+/* Uniform 34x34 circular geometry for ALL mobile header icon buttons (back, menu, overview, sidebar, search, settings, reload) */
+[data-testid="mobile-title-bar"] button:not(:has([data-testid="mobile-back-stack-title"])):not(nav button):not([data-testid="mobile-back-stack-header"] button) {
   border-radius: 9999px !important;
-  flex: 0 0 40px !important;
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
   padding: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -354,11 +354,24 @@ body.theme-light {
 }
 
 [data-testid="agent-input-box"] [data-testid="voice-live-pill"]:not(.bg-red-600) {
-  background-color: transparent !important;
+  background-color: var(--lg-btn-fill) !important;
+  background-image: var(--lg-btn-sheen) !important;
+  border: 0.5px solid var(--lg-btn-edge) !important;
+  box-shadow: var(--lg-btn-rim), var(--lg-btn-shadow) !important;
 }
 
 [data-testid="agent-input-box"] [data-testid="voice-live-pill"]:not(.bg-red-600) button {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
   color: var(--foreground) !important;
+}
+
+[data-testid="agent-input-box"] [data-testid="chat-composer-split-send"] button {
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 [data-testid="agent-input-box"] [data-testid="voice-live-pill"].bg-red-600 button {

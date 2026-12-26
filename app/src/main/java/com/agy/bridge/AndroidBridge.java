@@ -203,6 +203,19 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public boolean postNotificationFullAuth(String authToken, String title, String message,
+                                            String tag, boolean silent, String cascadeId) {
+        if (!isAuthorized(authToken)) return false;
+        return notification.post(title, message, tag, silent, cascadeId);
+    }
+
+    @JavascriptInterface
+    public boolean isAppInForeground() {
+        return com.agy.core.CoreRuntimeState.uiInForeground
+                && com.agy.core.CoreRuntimeState.uiWindowFocused;
+    }
+
+    @JavascriptInterface
     public boolean notificationsEnabledAuth(String authToken) {
         return isAuthorized(authToken) && notification.enabled();
     }

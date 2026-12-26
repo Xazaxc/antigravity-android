@@ -22,9 +22,14 @@ import java.nio.charset.StandardCharsets;
 /** Notification bridge exposed to the Web UI and native agy-notify queue. */
 public final class NotificationBridge {
 
-    public static final String ALERTS_CHANNEL_ID = "agy_alerts_channel";
+    public static final String ALERTS_CHANNEL_ID = "agy_alerts_channel_v2";
     public static final int ALERT_NOTIFICATION_ID = 2002;
     public static final String ACTIVE_SNAPSHOT_FILE = ".notify_active.json";
+    public static final String EXTRA_CASCADE_ID = "com.agy.extra.CASCADE_ID";
+
+    private static final java.util.Map<String, Long> RECENT_NOTIFIED_TAGS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long DEDUP_WINDOW_MS = 5 * 60_000L;
 
     private final Context context;
     private final ShizukuBridge shizuku;
@@ -34,11 +39,25 @@ public final class NotificationBridge {
         this.shizuku = shizuku;
     }
 
+    public static void initChannel(Context context) {
+        if (context == null) return;
+        try {
+            NotificationManager nm = (NotificationManager) context.getApplicationContext()
+                    .getSystemService(Context.NOTIFICATION_SERVICE);
+            ensureChannel(nm);
+        } catch (Throwable ignored) {
+        }
+    }
+
     public boolean post(String title, String message, String tag) {
+        return post(title, message, tag, false, null);
+    }
+
+    public boolean post(String title, String message, String tag, boolean silent, String cascadeId) {
         String cleanTag = (tag != null && !tag.trim().isEmpty())
                 ? tag.trim()
                 : "agy_" + System.currentTimeMillis();
-        if (postLocal(context, title, message, cleanTag)) {
+        if (postLocal(context, title, message, cleanTag, silent, cascadeId)) {
             return true;
         }
         if (shizuku != null && shizuku.isAvailable()) {
@@ -83,36 +102,72 @@ public final class NotificationBridge {
 
     private static void ensureChannel(NotificationManager nm) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
-            NotificationChannel ch = new NotificationChannel(
-                    ALERTS_CHANNEL_ID,
-                    "Agent Notifications",
-                    NotificationManager.IMPORTANCE_DEFAULT);
-            nm.createNotificationChannel(ch);
+            NotificationChannel existing = nm.getNotificationChannel(ALERTS_CHANNEL_ID);
+            if (existing == null) {
+                NotificationChannel ch = new NotificationChannel(
+                        ALERTS_CHANNEL_ID,
+                        "Agent Notifications",
+                        NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("Alerts when Antigravity finishes a task or needs approval");
+                ch.enableVibration(true);
+                ch.enableLights(true);
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+            }
         }
     }
 
+    private static boolean claimTagIfNotRecent(String tag) {
+        if (tag == null || !tag.startsWith("agent-finished-")) {
+            return true;
+        }
+        long now = System.currentTimeMillis();
+        Long prev = RECENT_NOTIFIED_TAGS.putIfAbsent(tag, now);
+        if (prev != null && (now - prev) < DEDUP_WINDOW_MS) {
+            return false;
+        }
+        RECENT_NOTIFIED_TAGS.put(tag, now);
+        if (RECENT_NOTIFIED_TAGS.size() > 64) {
+            for (java.util.Iterator<java.util.Map.Entry<String, Long>> it = RECENT_NOTIFIED_TAGS.entrySet().iterator(); it.hasNext(); ) {
+                if (now - it.next().getValue() > DEDUP_WINDOW_MS) {
+                    it.remove();
+                }
+            }
+        }
+        return true;
+    }
+
     public static boolean postLocal(Context context, String title, String message, String tag) {
+        return postLocal(context, title, message, tag, false, null);
+    }
+
+    public static boolean postLocal(Context context, String title, String message, String tag,
+                                    boolean silent, String cascadeId) {
         if (context == null) return false;
         try {
             Context app = context.getApplicationContext();
             NotificationManager nm = (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null) return false;
+            if (nm == null || !nm.areNotificationsEnabled()) return false;
             ensureChannel(nm);
 
             String resolvedTitle = (title != null && !title.trim().isEmpty()) ? title : defaultAppTitle(app);
             String resolvedBody = message != null ? message : "";
             String resolvedTag = (tag != null && !tag.trim().isEmpty()) ? tag : "agy_" + System.currentTimeMillis();
 
+            if (!claimTagIfNotRecent(resolvedTag)) {
+                return true;
+            }
+
             int iconId = app.getResources().getIdentifier("ic_notification", "drawable", app.getPackageName());
             if (iconId == 0) {
                 iconId = android.R.drawable.stat_notify_chat;
             }
 
-            Intent launchIntent = app.getPackageManager().getLaunchIntentForPackage(app.getPackageName());
-            if (launchIntent == null) {
-                launchIntent = new Intent(app, MainActivity.class);
+            Intent launchIntent = new Intent(app, MainActivity.class);
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            if (cascadeId != null && !cascadeId.trim().isEmpty()) {
+                launchIntent.putExtra(EXTRA_CASCADE_ID, cascadeId.trim());
             }
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
                     ? (PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
                     : PendingIntent.FLAG_UPDATE_CURRENT;
@@ -126,7 +181,20 @@ public final class NotificationBridge {
                     .setStyle(new Notification.BigTextStyle().bigText(resolvedBody))
                     .setSmallIcon(iconId)
                     .setContentIntent(pi)
-                    .setAutoCancel(true);
+                    .setAutoCancel(true)
+                    .setShowWhen(true)
+                    .setWhen(System.currentTimeMillis())
+                    .setCategory(Notification.CATEGORY_MESSAGE)
+                    .setPriority(Notification.PRIORITY_HIGH);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                builder.setVisibility(Notification.VISIBILITY_PUBLIC);
+            }
+            if (silent) {
+                builder.setDefaults(0);
+                builder.setOnlyAlertOnce(true);
+            } else {
+                builder.setDefaults(Notification.DEFAULT_ALL);
+            }
 
             nm.notify(resolvedTag, ALERT_NOTIFICATION_ID, builder.build());
             syncActiveSnapshot(app);

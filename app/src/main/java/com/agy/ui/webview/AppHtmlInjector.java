@@ -56,6 +56,8 @@ public final class AppHtmlInjector {
                     + "shizuku:function(c){return _nb.execAuth(_bt,String(c||''));},"
                     + "shizukuAvailable:function(){return _nb.shizukuAvailableAuth(_bt);},"
                     + "postNotification:function(t,m,g){return _nb.postNotificationAuth(_bt,String(t||''),String(m||''),String(g||''));},"
+                    + "postNotificationFull:function(t,m,g,s,c){return _nb.postNotificationFullAuth(_bt,String(t||''),String(m||''),String(g||''),!!s,String(c||''));},"
+                    + "isAppInForeground:function(){return !!_nb.isAppInForeground();},"
                     + "notificationsEnabled:function(){return _nb.notificationsEnabledAuth(_bt);},"
                     + "cancelNotification:function(g){return _nb.cancelNotificationAuth(_bt,String(g||''));},"
                     + "listNotifications:function(){return _nb.listNotificationsAuth(_bt);},"
@@ -118,6 +120,8 @@ public final class AppHtmlInjector {
                     + "var _agOrigPermQuery=navigator.permissions.query.bind(navigator.permissions);"
                     + "navigator.permissions.query=function(d){try{if(d&&d.name==='microphone'&&window.Android&&typeof window.Android.getMicAccessStatus==='function'&&window.Android.getMicAccessStatus()==='granted'){return Promise.resolve({state:'granted',onchange:null,addEventListener:function(){},removeEventListener:function(){}});}}catch(e){}return _agOrigPermQuery(d);};"
                     + "}"
+                    + "var _agOrigWinOpen=window.open;"
+                    + "window.open=function(u,t,f){try{if(typeof u==='string'&&u.length>0){var _pu=new URL(u,window.location.href);if(_pu.protocol==='http:'||_pu.protocol==='https:'){var _sameEng=(_pu.hostname==='127.0.0.1'||_pu.hostname==='localhost')&&String(_pu.port)===String(window.__AG_ENDPOINTS__&&window.__AG_ENDPOINTS__.enginePort||'');if(!_sameEng&&window.Android&&typeof window.Android.openUrl==='function'){window.Android.openUrl(_pu.href);return null;}}}}catch(_oe){}return _agOrigWinOpen?_agOrigWinOpen.apply(window,arguments):null;};"
                     + "})();</script>"
                     // Signals first paint back to native (AndroidBridge.onUiReady)
                     // so the splash is dismissed on real content, not a timer.

@@ -182,6 +182,8 @@ public class MainActivity extends Activity
 
         splashDeadline = System.currentTimeMillis() + SPLASH_TIMEOUT_MS;
         CoreRuntimeState.uiInForeground = true;
+        CoreRuntimeState.uiWindowFocused = true;
+        com.agy.bridge.NotificationBridge.initChannel(this);
         notificationPermissionSynced = Build.VERSION.SDK_INT < 33
                 || checkSelfPermission("android.permission.POST_NOTIFICATIONS")
                 == PackageManager.PERMISSION_GRANTED;
@@ -192,6 +194,7 @@ public class MainActivity extends Activity
             handler.postDelayed(pollServer, 30);
         }
         handleUpdateNotificationIntent(getIntent());
+        handleNotificationNavigationIntent(getIntent());
     }
 
     private void mountFullWebViewUi(boolean installExitAnim) {
@@ -352,6 +355,7 @@ public class MainActivity extends Activity
     public void onPageFinished(String url) {
         Log.i(TAG, "onPageFinished " + url);
         com.agy.update.AppUpdateManager.getInstance(this).onWebViewPageFinished(getWebView());
+        deliverPendingNotificationNavigation();
     }
 
     public WebView getWebView() {
@@ -522,11 +526,60 @@ public class MainActivity extends Activity
         AppLifecycle.trimMemory(level, handler, webViewHost);
     }
 
+    private String pendingNotificationCascadeId;
+
+    private void handleNotificationNavigationIntent(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        String cid = intent.getStringExtra(com.agy.bridge.NotificationBridge.EXTRA_CASCADE_ID);
+        if (cid == null || cid.trim().isEmpty()) {
+            return;
+        }
+        intent.removeExtra(com.agy.bridge.NotificationBridge.EXTRA_CASCADE_ID);
+        pendingNotificationCascadeId = cid.trim();
+        deliverPendingNotificationNavigation();
+    }
+
+    private void deliverPendingNotificationNavigation() {
+        final String cid = pendingNotificationCascadeId;
+        if (cid == null || cid.isEmpty()) {
+            return;
+        }
+        WebView wv = getWebView();
+        if (wv == null || !appLoaded) {
+            return;
+        }
+        pendingNotificationCascadeId = null;
+        handler.postDelayed(() -> {
+            WebView cur = getWebView();
+            if (cur != null) {
+                cur.evaluateJavascript(
+                        "window.__agOnNotificationClick&&window.__agOnNotificationClick("
+                                + org.json.JSONObject.quote(cid) + ");",
+                        null);
+            }
+        }, 250);
+    }
+
+    private void syncWebForegroundState(boolean fg) {
+        WebView wv = getWebView();
+        if (wv != null) {
+            try {
+                wv.evaluateJavascript(
+                        "window.__agSyncAppForeground&&window.__agSyncAppForeground(" + (fg ? "true" : "false") + ");",
+                        null);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         handleUpdateNotificationIntent(intent);
+        handleNotificationNavigationIntent(intent);
     }
 
     @Override
@@ -538,6 +591,8 @@ public class MainActivity extends Activity
     @Override
     protected void onPause() {
         super.onPause();
+        CoreRuntimeState.uiWindowFocused = false;
+        syncWebForegroundState(false);
         if (hostDashboardView != null) {
             hostDashboardView.stopPolling();
         }
@@ -550,6 +605,8 @@ public class MainActivity extends Activity
     protected void onStop() {
         super.onStop();
         CoreRuntimeState.uiInForeground = false;
+        CoreRuntimeState.uiWindowFocused = false;
+        syncWebForegroundState(false);
         com.agy.core.CoreServerService.notifyPowerStateChanged();
         handler.removeCallbacks(pollServer);
         if (hostDashboardView != null) {
@@ -568,6 +625,8 @@ public class MainActivity extends Activity
         super.onResume();
         activeActivity = this;
         CoreRuntimeState.uiInForeground = true;
+        CoreRuntimeState.uiWindowFocused = true;
+        syncWebForegroundState(true);
         if (!CoreRuntimeState.serviceRunning) {
             Log.i(TAG, "onResume: CoreServerService is stopped; restarting core cleanly");
             appLoaded = false;
@@ -600,6 +659,8 @@ public class MainActivity extends Activity
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        CoreRuntimeState.uiWindowFocused = hasFocus;
+        syncWebForegroundState(CoreRuntimeState.uiInForeground && hasFocus);
         if (hasFocus && !startupAudioPermissionRequested) {
             handler.postDelayed(this::requestStartupRuntimePermissionsIfNeeded, 350);
         }

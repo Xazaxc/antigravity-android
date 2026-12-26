@@ -316,7 +316,20 @@ public final class HostRpcClient {
         return dn != null && dn.toLowerCase(Locale.US).contains("cn=localhost");
     }
 
+    /** Queries GetAllCascadeTrajectories over loopback HTTPS (up to 4 MiB response). */
+    public static JSONObject queryCascadeTrajectories(int readTimeoutMs) {
+        try {
+            return postUnaryWithLimit("GetAllCascadeTrajectories", new JSONObject(), readTimeoutMs, 4 * 1024 * 1024);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     private static JSONObject postUnary(String method, JSONObject body, int readTimeoutMs) throws Exception {
+        return postUnaryWithLimit(method, body, readTimeoutMs, 512 * 1024);
+    }
+
+    private static JSONObject postUnaryWithLimit(String method, JSONObject body, int readTimeoutMs, int maxBytes) throws Exception {
         int port = CoreRuntimeState.httpsPort;
         String csrf = CoreRuntimeState.csrfToken;
         if (port <= 0 || csrf == null || csrf.isEmpty()) {
@@ -357,7 +370,7 @@ public final class HostRpcClient {
                 int n;
                 while ((n = in.read(buf)) > 0) {
                     bos.write(buf, 0, n);
-                    if (bos.size() > 512 * 1024) break;
+                    if (bos.size() > maxBytes) break;
                 }
                 respBytes = bos.toByteArray();
             }

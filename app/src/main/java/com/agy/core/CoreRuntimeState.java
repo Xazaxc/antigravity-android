@@ -28,6 +28,7 @@ public final class CoreRuntimeState {
     public static volatile boolean serviceRunning = false;
     public static volatile boolean intentionalStop = false;
     public static volatile boolean uiInForeground = false;
+    public static volatile boolean uiWindowFocused = true;
     public static volatile boolean wakeLockHeld = false;
     public static volatile long lastAgentActivityMs = 0L;
 
